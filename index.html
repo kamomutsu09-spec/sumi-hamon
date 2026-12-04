@@ -6,8 +6,8 @@
 <title>墨と波紋</title>
 <style>
 :root{--paper:#f2ede2;--ink:#161412;--mute:#8a8274;--shu:#b8322a;--line:#d8d0bf}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#d9d2c3;color:var(--ink);
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{touch-action:manipulation;margin:0;height:100%;overflow:hidden;background:#d9d2c3;color:var(--ink);
  font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif}
 button{font-family:inherit;color:var(--ink)}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:var(--paper);overflow:hidden}
@@ -426,6 +426,7 @@ function liteLbl(){$('liteB').textContent='演出：'+(S.lite?'軽め':'普通')
 $('liteB').onclick=()=>{S.lite=!S.lite;liteLbl();save()};liteLbl();
 if(!S.seen)$('ovW').classList.add('on');$('wGo').onclick=()=>{S.seen=true;$('ovW').classList.remove('on');save()};
 if(S.total>0)$('hint').style.display='none';
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 resize();
 (function(){const dt=Math.min(8*3600,Math.max(0,(Date.now()-S.t)/1000));if(dt<30||full(S))return;
