@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>墨と波紋</title>
+<style>
+:root{--paper:#f2ede2;--ink:#161412;--mute:#8a8274;--shu:#b8322a;--line:#d8d0bf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9d2c3;color:var(--ink);
+ font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif}
+button{font-family:inherit;color:var(--ink)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:var(--paper);overflow:hidden}
+#top{transition:background-color .5s;padding:calc(env(safe-area-inset-top) + 26px) 20px 6px;text-align:center;position:relative;z-index:3}
+#ink{font-size:42px;letter-spacing:.04em;line-height:1.1}
+#ink small{font-size:18px;margin-left:4px;color:var(--mute)}
+#rate{font-size:13px;color:var(--mute);margin-top:4px}
+#sheetInfo{font-size:12px;color:var(--mute);margin-top:2px;min-height:1em}
+#corner{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:6px}
+.tb{border:1px solid var(--line);background:transparent;color:var(--mute);font-size:11px;padding:4px 7px;border-radius:3px;white-space:nowrap}
+#paper{position:relative;flex:1;overflow:hidden;touch-action:none}
+#paper canvas{position:absolute;inset:0;width:100%;height:100%}
+#hint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:15px;color:var(--mute);letter-spacing:.3em;pointer-events:none}
+#floats{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fl{position:absolute;font-size:13px;color:var(--ink);white-space:nowrap;will-change:transform,opacity;animation:up 1.1s ease-out forwards}
+.fl.ch{font-size:18px;color:var(--shu);font-weight:bold}
+#paper.dark .fl{color:var(--paper)}
+#paper.dark .fl.ch{color:#e9775e}
+@keyframes up{0%{transform:translate(-50%,0);opacity:.9}100%{transform:translate(-50%,-38px);opacity:0}}
+#bottom{transition:border-color .5s;position:relative;z-index:3;padding:10px 10px calc(env(safe-area-inset-bottom) + 22px);border-top:1px solid var(--line);background:var(--paper)}
+#ups{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.up{border:1px solid var(--ink);background:transparent;border-radius:3px;padding:6px 2px 5px;text-align:center;position:relative;transition:transform .08s;min-width:0}
+.up:active{transform:scale(.95)}
+.up.no{opacity:.35}
+.up.lock{border-style:dashed;border-color:var(--line);color:var(--line)}
+.up .k{font-size:24px;line-height:1}
+#ups{grid-template-columns:repeat(4,1fr)}
+#hyou{border-top:2px solid var(--ink);margin-top:14px;padding-top:10px;font-size:13px;line-height:1.7}
+#hyou h3{margin:0 0 4px;font-size:17px;letter-spacing:.2em}
+#hyou .ms{color:var(--mute)}#hyou .ms.ok{color:var(--ink)}
+#hyouB{width:100%;margin-top:8px;font-size:15px;padding:10px;border:1px solid var(--shu);background:transparent;color:var(--shu);border-radius:3px}
+#hyouB.no{opacity:.35}#hyouB.sure{background:var(--shu);color:#f7ebe3}
+.up .lv{position:absolute;top:3px;right:5px;font-size:10px;color:var(--mute)}
+.up .ef{font-size:10px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up .c{font-size:12px;margin-top:2px;white-space:nowrap}
+#row2{display:flex;align-items:center;gap:10px;margin-top:10px}
+#seal,#kura{width:60px;height:60px;flex:none;border:none;border-radius:6px;font-size:32px;line-height:60px;padding:0;transition:transform .1s}
+#seal{background:var(--shu);color:#f7ebe3;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5px var(--shu)}
+#kura{background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5px var(--ink)}
+#seal.no{opacity:.25}
+#kura.hide{visibility:hidden}
+#kura{position:relative}#kura.dot::after{content:'';position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--shu);border:2px solid var(--paper)}
+#paper.full::after{content:'染め上がり';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:rgba(var(--paperRGB),.75);font-size:22px;letter-spacing:.6em;pointer-events:none}
+#gList{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.scroll{width:104px;display:flex;flex-direction:column;align-items:center}
+.scroll .rod{width:118px;height:7px;background:#3a2a1c;border-radius:4px}
+.scroll .body{width:100%;padding:8px 6px 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;box-shadow:inset 0 0 0 4px rgba(120,90,50,.25);position:relative;min-height:120px;align-content:start}
+.scroll .body img{width:100%;display:block;border:1px solid rgba(0,0,0,.08)}
+.scroll .rk{position:absolute;right:6px;bottom:6px;width:16px;height:16px;background:var(--shu);color:#f7ebe3;font-size:10px;line-height:16px;text-align:center;border-radius:2px}
+.scroll .cap{font-size:11px;color:var(--mute);margin-top:4px;text-align:center;line-height:1.4}
+#gNow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:12px}#gNow img{width:100%;display:block}
+#galB{width:100%;margin-top:8px;font-size:14px;padding:8px;border:1px solid var(--ink);background:transparent;border-radius:3px}
+#seal:active,#kura:active{transform:scale(.94)}
+#pinfo{flex:1;font-size:12px;color:var(--mute);line-height:1.55}
+#pinfo b{color:var(--ink);font-size:15px}
+#pinfo .warn{color:var(--shu)}
+#tip{position:absolute;left:10px;right:10px;bottom:100%;margin-bottom:8px;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.6;padding:10px 12px;border-radius:4px;display:none}
+#tip.on{display:block}
+.ov{position:fixed;inset:0;background:rgba(22,20,18,.45);display:none;align-items:center;justify-content:center;z-index:20}
+.ov.on{display:flex}
+.card{width:min(90vw,440px);max-height:82vh;overflow:auto;background:var(--paper);padding:20px 18px;border-radius:4px;line-height:1.75;font-size:14px;position:relative}
+.card h2{margin:0 0 10px;font-size:20px;letter-spacing:.2em}
+.card .btns{display:flex;gap:10px;margin-top:16px}
+.card button{flex:1;font-size:15px;padding:10px;border:1px solid var(--ink);background:transparent;border-radius:3px}
+.card button.pri{background:var(--ink);color:var(--paper)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:6px;font-size:13px}
+.tabs button.on{background:var(--ink);color:var(--paper)}
+.tp{display:none}.tp.on{display:block}
+dt{font-weight:bold;margin-top:6px}dd{margin:0 0 4px 1em;color:#4a453d}
+#kuraHead{font-size:13px;color:var(--mute);margin-bottom:8px}
+#kuraHead b{color:var(--ink);font-size:17px}
+.pm{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+.pm .k{font-size:26px;width:36px;text-align:center;flex:none}
+.pm .d{flex:1;font-size:12px;color:#4a453d;line-height:1.5}
+.pm .d b{font-size:14px;color:var(--ink)}
+.pm button{flex:none;width:86px;font-size:13px;padding:7px 4px;border:1px solid var(--ink);background:transparent;border-radius:3px;white-space:nowrap}
+.pm button.no{opacity:.35}
+#cover{position:absolute;inset:0;background:var(--paper);z-index:2;transform:translateY(110%);pointer-events:none}
+#stamp{position:fixed;left:50%;top:40%;width:120px;height:120px;margin:-60px 0 0 -60px;border:5px solid var(--shu);color:var(--shu);font-size:64px;line-height:110px;text-align:center;border-radius:8px;z-index:30;opacity:0;pointer-events:none;transform:scale(2.2) rotate(-8deg)}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top">
+  <div id="corner"><button class="tb" id="helpB">遊び方</button><button class="tb" id="liteB">演出：普通</button></div>
+  <div id="ink">0<small>滴</small></div>
+  <div id="rate">紙に触れて、墨を落とす</div>
+  <div id="sheetInfo"></div>
+ </div>
+ <div id="paper">
+  <canvas id="stain"></canvas><canvas id="fx"></canvas>
+  <div id="floats"></div>
+  <div id="hint">触 れ る</div>
+  <div id="cover"></div>
+ </div>
+ <div id="bottom">
+  <div id="tip"></div>
+  <div id="ups"></div>
+  <div id="row2">
+   <button id="seal" class="no">替</button>
+   <div id="pinfo"></div>
+   <button id="kura" class="hide">蔵</button>
+  </div>
+ </div>
+</div>
+<div class="ov" id="ovP"><div class="card">
+ <h2>紙を替える</h2>
+ <div id="pText"></div>
+ <div class="btns"><button id="pNo">まだ</button><button class="pri" id="pYes">替える</button></div>
+</div></div>
+<div class="ov" id="ovK"><div class="card">
+ <h2>蔵</h2>
+ <div id="kuraHead"></div>
+ <div id="tokoBox" style="display:none;border-top:1px solid var(--line);padding:9px 0;font-size:13px"><b>床の間</b><span id="tokoH">（掛け軸を1本掛ける）</span><div id="tokoBtns" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div><div id="tokoTxt" style="font-size:12px;color:var(--mute);margin-top:4px"></div></div>
+ <div id="sizeBox" style="display:none;border-top:1px solid var(--line);padding:9px 0;font-size:13px"><b>紙の大きさ</b>（次の紙から）<div id="sizeBtns" style="display:flex;gap:6px;margin-top:6px"></div><div id="sizeTxt" style="font-size:12px;color:var(--mute);margin-top:4px"></div></div>
+ <div id="kuraList"></div>
+ <div id="hyou"><h3>表装</h3><div id="hyouTxt"></div><div id="hyouMs"></div><button id="hyouB">表装する</button><button id="galB">掛け軸を見る</button></div>
+ <div class="btns"><button class="pri" id="kClose">閉じる</button></div>
+</div></div>
+<div class="ov" id="ovG"><div class="card">
+ <h2>掛け軸</h2>
+ <div id="gNowH" style="font-size:13px;color:var(--mute)"></div><div id="gNow"></div>
+ <div id="gList"></div>
+ <div class="btns"><button class="pri" id="gClose">閉じる</button></div>
+</div></div>
+<div class="ov" id="ovH"><div class="card">
+ <h2>墨と波紋</h2>
+ <div class="tabs"><button data-t="0" class="on">遊び方</button><button data-t="1">紙の強化</button><button data-t="2">蔵</button><button data-t="3">用語</button></div>
+ <div class="tp on">紙に触れると墨が一滴落ちて、<b>滴</b>が増える。<br>滴で下の強化を買う。滴をたくさん集めると、新しい強化が現れる。<br>滴がたまったら朱の印「<b>替</b>」で新しい紙へ。強化は消えるけど<b>濃さ</b>が残って、次の紙はもっと速く黒く染まる。<br>紙を替えると<b>墨玉</b>も同じ数だけもらえる。墨玉は「<b>蔵</b>」でずっと残る道具に替えられる。使っても濃さは減らない。<br><b>いつ替えるか・どの道具を買うか</b>が考えどころ。<br>強くなるほど一滴が大きくなって、紙が早く黒く染まる。紙が<b>染め上がる</b>と、もう滴は入らない。替えると<b>染めた紙</b>が1枚増える（1枚で全部の滴+10%）。<br>染めた紙が10枚たまると（2回目は30枚、3回目は90枚…）、蔵で<b>表装</b>ができる。染めた紙を<b>掛け軸</b>に仕立てる。そのかわり濃さ・墨玉・蔵の道具・染めた紙は消える。掛け軸はずっと残って、1本ごとに全部の滴が1.6倍。新しい仕組みも開く。<br>※ ボタンは長押しで説明。表示はタップで説明。</div>
+ <div class="tp"><dl>
+  <dt>重</dt><dd>一滴が重くなる。10段ごとに2.5倍。</dd>
+  <dt>雫</dt><dd>ひとりでに墨が落ちる。</dd>
+  <dt>響</dt><dd>波紋が次の波紋を呼ぶ確率。上限なし（100%に近づいていく）。</dd>
+  <dt>圧</dt><dd>指で落とした墨だけ重くなる。</dd>
+  <dt>広</dt><dd>連鎖が一つ伸びるごとに重くなる量が増える。響と相性がいい。</dd>
+  <dt>雨</dt><dd>ときどき墨の雨がまとめて降る。</dd>
+  <dt>分</dt><dd>一度表装すると現れる。響の波紋が、ときどき二股に分かれる。</dd></dl></div>
+ <div class="tp">一度紙を替えると現れる。墨玉を払って、ずっと残る道具を買う。<dl>
+  <dt>太筆</dt><dd>一滴が2倍ずつ。</dd>
+  <dt>早磨</dt><dd>新しい紙を、滴を持った状態で始める。</dd>
+  <dt>濃墨</dt><dd>濃さ1つあたりの力が強くなる（+2.5%ずつ）。</dd>
+  <dt>弟子</dt><dd>いちばん安い紙の強化を勝手に買ってくれる（圧は後回し）。</dd><dt>継紙</dt><dd>紙が染め上がったら、自動で替える。</dd></dl>弟子と継紙は、一度買えば表装しても消えない。</div>
+ <div class="tp"><dl><dt>滴</dt><dd>お金にあたるもの。</dd><dt>濃さ</dt><dd>紙を替えるともらえる。これまでにもらった合計で、全部の滴が増える（1つ+10%）。減らない。</dd><dt>墨玉</dt><dd>紙を替えると濃さと同じ数だけもらえる。蔵で使う。</dd><dt>連鎖</dt><dd>響で波紋が続くこと。長いほど一滴が重い。</dd><dt>染まり</dt><dd>紙がどれだけ黒いか。100%で染め上がり、それ以上滴は入らない。</dd><dt>染めた紙</dt><dd>染め上がった紙を替えると1枚増える。1枚で全部の滴+10%。表装の材料。</dd><dt>表装</dt><dd>染めた紙10枚から（表装するたびに必要な枚数は3倍）。掛け軸に仕立てる。濃さ・墨玉・蔵の道具・染めた紙は消える。</dd><dt>床の間</dt><dd>表装すると現れる。持っている掛け軸を1本掛けると、紙の色ごとの効果が付く。白＝一滴2倍、藍＝響が強く、朱＝連鎖の重さ2倍、金＝墨玉2倍、若竹＝雨が2倍降る、藤＝雫が2倍速い。同じ色の掛け軸を何本も持っていると、もっと強くなる（2本で3倍…）。掛けている色が画面の上にうっすら出る。表装8回目からは2本掛けられる。蔵でいつでも掛け替えられる。</dd><dt>紙の大きさ</dt><dd>表装を重ねると、大判（染めにくさ2.5倍・3枚分）、全紙（7倍・10枚分）が選べる。蔵で選ぶと、次の紙から変わる。</dd><dt>掛け軸</dt><dd>表装でできる。ずっと残って、1本ごとに全部の滴が1.6倍。本数で新しい仕組みが開き、紙の色も変わる。染めた紙が飾られていて、蔵から見られる。</dd><dt>放置</dt><dd>閉じている間も雫は落ちる（最大8時間）。</dd></dl></div>
+ <div class="btns"><button class="pri" id="hClose">閉じる</button></div>
+</div></div>
+<div class="ov" id="ovW"><div class="card">
+ <h2>墨と波紋</h2>
+ <div>白い紙に墨を落とすだけの、静かなゲーム。<br>触れて、強くして、頃合いを見て紙を替える。<br>紙を替えるたび、前よりも速く黒く染まっていく。</div>
+ <div class="btns"><button class="pri" id="wGo">はじめる</button></div>
+</div></div>
+<div id="stamp">替</div>
+<script>
+/* ===== ロジック（DOMに触らない） ===== */
+const UNITS=['','万','億','兆','京','垓','𥝱','穣','溝','澗','正','載','極'];
+function fmt(n){
+  if(!isFinite(n))return '∞';
+  if(n<1e4)return n<100&&n%1?n.toFixed(1):Math.floor(n).toString();
+  let i=Math.floor(Math.log10(n)/4);
+  if(i>=UNITS.length)return n.toExponential(2).replace('e+','e');
+  const v=n/Math.pow(10,4*i);
+  return (v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+UNITS[i];
+}
+const UP=[
+ {id:'w',k:'重',base:10,  g:1.55,un:0,   desc:'一滴が重くなる。10段ごとに2.5倍。'},
+ {id:'r',k:'雫',base:30,  g:1.6, un:0,   desc:'ひとりでに墨が落ちる。'},
+ {id:'e',k:'響',base:120, g:2.4, un:0,   desc:'波紋が次の波紋を呼ぶ確率が上がる。'},
+ {id:'t',k:'圧',base:60,  g:1.7, un:150, desc:'指で落とした墨だけ重くなる（+1倍ずつ）。'},
+ {id:'s',k:'広',base:2000,g:2.2, un:3000,desc:'連鎖が一つ伸びるごとの重さが増える。響と相性がいい。'},
+ {id:'a',k:'雨',base:2e5, g:2.0, un:3e5, desc:'ときどき墨の雨がまとめて降る。段で粒が増える。'},
+ {id:'b',k:'分',base:1e6, g:3,   un:0,hy:1,desc:'響の波紋が、ときどき二股に分かれる。'}
+];
+const PERM=[
+ {id:'f',k:'太筆',base:3, g:2.5,desc:'一滴が2倍ずつ。'},
+ {id:'z',k:'早磨',base:4, g:3,  desc:'新しい紙を滴を持って始める。'},
+ {id:'k',k:'濃墨',base:10,g:2.5,desc:'濃さ1つの力が+2.5%ずつ強くなる。'},
+ {id:'j',k:'弟子',base:15,g:1,max:1,desc:'いちばん安い紙の強化を勝手に買う。'},
+ {id:'c',k:'継紙',base:25,g:1,max:1,desc:'紙が染め上がったら自動で替える。'}
+];
+const zeroLv=()=>Object.fromEntries(UP.map(u=>[u.id,0]));
+function newState(){return{ink:0,run:0,total:0,lv:zeroLv(),koi:0,earned:0,pm:Object.fromEntries(PERM.map(p=>[p.id,0])),sheets:1,cov:0,st:Date.now(),cyc:0,rk:0,hy:0,koiAll:0,hyTip:false,mai:0,maiAll:0,tsugi:true,toko:-1,toko2:-1,size:0,nextSize:0,cur:[],scrolls:[],blk:0,dyed:false,t:Date.now(),lite:false,seen:false,best:0,deshi:true}}
+const cost=(S,id)=>{const u=UP.find(x=>x.id===id);return u.base*Math.pow(u.g,S.lv[id])};
+const pcost=(S,id)=>{const p=PERM.find(x=>x.id===id);return Math.ceil(p.base*Math.pow(p.g,S.pm[id]))};
+const pmax=(p,S)=>p.max!=null&&S.pm[p.id]>=p.max;
+const unlocked=(S,u)=>(S.total>=u.un&&(S.hy||0)>=(u.hy||0))||S.lv[u.id]>0;
+const totalLv=S=>UP.reduce((a,u)=>a+S.lv[u.id],0);
+const KAKE=1.6;
+const koiPow=S=>0.1+0.025*S.pm.k;
+const mult=S=>1+koiPow(S)*S.earned;
+const tkN=(S,c)=>S.hy>c?Math.floor((S.hy-1-c)/6)+1:0;
+const TOKO2=8;
+const tk=(S,c)=>(S.toko===c||(S.hy>=TOKO2&&S.toko2===c))?tkN(S,c):0;
+const weight=S=>(1+S.lv.w)*Math.pow(2.5,Math.floor(S.lv.w/10))*(1+tk(S,0))*Math.pow(2,S.pm.f)*Math.pow(KAKE,S.hy)*(1+0.1*S.mai)*mult(S);
+const tapMul=S=>1+S.lv.t;
+const rate=S=>0.5*S.lv.r*(1+tk(S,5));
+const echoP=S=>0.9*(1-Math.pow(0.88,S.lv.e+6*tk(S,1)));
+const stepB=S=>(0.1+0.03*S.lv.s)*(1+tk(S,2));
+const chainBonus=(S,n)=>1+stepB(S)*n;
+const rainEvery=S=>20/(1+tk(S,4));
+const rainDrops=S=>S.lv.a?4+2*S.lv.a:0;
+const rainAmt=S=>Math.max(1,rate(S)*2);
+const branchP=S=>0.3*(1-Math.pow(0.9,S.lv.b));
+function expectPerDrop(S){const p=echoP(S),c=stepB(S);return (1/(1-p)+c*p/((1-p)*(1-p)))*(1+p*branchP(S)/(1-p))}
+const perSec=S=>(rate(S)+rainDrops(S)*rainAmt(S)/rainEvery(S))*weight(S)*expectPerDrop(S);
+const KB=1000;
+const KE=4;
+const koiGain=S=>Math.max(0,Math.floor(Math.pow(S.cyc/KB,1/KE))-S.earned);
+const DYE=0.9;
+const hyNeed=S=>10*Math.pow(3,S.hy);
+const SIZES=[{n:'半紙',hard:1,cnt:1,hy:0},{n:'大判',hard:2.5,cnt:3,hy:2},{n:'全紙',hard:7,cnt:10,hy:4}];
+const tokoDesc=(c,k)=>['一滴が'+(1+k)+'倍','響が'+(6*k)+'段ぶん強くなる','連鎖の重さが'+(1+k)+'倍','墨玉が'+(1+k)+'倍もらえる','雨が'+(1+k)+'倍降る','雫が'+(1+k)+'倍速い'][c];
+const full=S=>S.cov>=DYE;
+const sz=S=>SIZES[Math.min(S.size||0,SIZES.length-1)];const ohban=S=>sz(S).cnt;const dyeHard=S=>sz(S).hard;
+const sizeOk=(S,i)=>S.hy>=SIZES[i].hy;
+const RKS=0.4;
+const rkGain=S=>S.mai>=hyNeed(S)?1:0;
+const MS=[{n:1,t:'紙の強化「分」と床の間が現れる'},{n:2,t:'大判の紙が選べる（染めにくいけど3枚分）'},{n:3,t:'連鎖が十を超えると朱の波紋。その一滴は2倍'},{n:4,t:'全紙が選べる（とても染めにくいけど10枚分）'},{n:8,t:'床の間に2本掛けられる'}];
+const hasTsugi=S=>!!S.pm.c;
+const canSwap=S=>koiGain(S)>=1||full(S);
+const hasDeshi=S=>!!S.pm.j;
+const startInk=S=>S.pm.z?100*Math.pow(6,S.pm.z):0;
+function gain(S,v){S.ink+=v;S.run+=v;S.total+=v;S.cyc+=v}
+function buy(S,id){const u=UP.find(x=>x.id===id);if(!unlocked(S,u))return false;const c=cost(S,id);if(S.ink<c)return false;S.ink-=c;S.lv[id]++;return true}
+function pbuy(S,id){const p=PERM.find(x=>x.id===id);if(pmax(p,S))return false;const c=pcost(S,id);if(S.koi<c)return false;S.koi-=c;S.pm[id]++;return true}
+function autoBuy(S){if(!hasDeshi(S)||!S.deshi)return 0;let n=0;for(;;){let b=null,bc=Infinity;for(const u of UP){if(!unlocked(S,u))continue;const c=cost(S,u.id)*(u.id==='t'?10:1);if(c<bc){bc=c;b=u.id}}if(!b||S.ink<cost(S,b))break;buy(S,b);if(++n>200)break}return n}
+function prestige(S){const g=koiGain(S);if(g<1&&!full(S))return false;if(full(S))S.mai+=ohban(S);S.koi+=g*(1+tk(S,3));S.earned+=g;S.run=0;S.lv=zeroLv();S.ink=startInk(S);S.sheets++;S.cov=0;S.best=0;S.st=Date.now();S.dyed=false;S.size=sizeOk(S,S.nextSize||0)?S.nextSize||0:0;return true}
+function hyousou(S){const g=rkGain(S);if(g<1)return false;S.koiAll+=S.earned;S.maiAll+=S.mai;S.mai=0;S.rk+=g;S.hy++;S.ink=0;S.run=0;S.cyc=0;S.lv=zeroLv();S.koi=0;S.earned=0;S.pm=Object.fromEntries(PERM.map(p=>[p.id,(p.id==='j'||p.id==='c')?S.pm[p.id]:0]));S.size=0;S.nextSize=Math.min(S.nextSize||0,SIZES.filter((z,i)=>sizeOk(S,i)).length-1);S.sheets=1;S.cov=0;S.best=0;S.st=Date.now();S.dyed=false;S.blk=0;S.hyTip=false;return true}
+</script>
+<script>
+/* ===== 表示 ===== */
+let S;try{const L=JSON.parse(localStorage.getItem('sumi-hamon')||'null');S=newState();if(L){Object.assign(S,L);S.lv=Object.assign(zeroLv(),L.lv);S.pm=Object.assign(newState().pm,L.pm);if(L.earned==null)S.earned=S.koi;if(L.cyc==null)S.cyc=S.total;if(!Array.isArray(S.cur))S.cur=[];if(!Array.isArray(S.scrolls))S.scrolls=[]}}catch(e){S=newState()}
+const $=id=>document.getElementById(id);
+function save(){S.t=Date.now();try{localStorage.setItem('sumi-hamon',JSON.stringify(S))}catch(e){}}
+
+const PAL=[['#f2ede2','白い紙'],['#e3e9ee','藍の紙'],['#f2e3db','朱の紙'],['#eee5c9','金の紙'],['#e4ebdc','若竹の紙'],['#ece4ee','藤の紙']];
+const INKS=['22,20,18','16,30,58','88,20,14','46,34,10','22,44,28','48,26,56'];
+let INK='22,20,18',PAPER='242,237,226';
+function applyPal(){const i=(S.hy||0)%PAL.length;INK=INKS[i];const h=PAL[i][0];PAPER=[1,3,5].map(k=>parseInt(h.substr(k,2),16)).join(',');document.documentElement.style.setProperty('--paper',h);document.documentElement.style.setProperty('--ink','rgb('+INK+')');document.documentElement.style.setProperty('--paperRGB',PAPER)}
+function applyToko(){const c=S.toko>=0?INKS[S.toko]:null;document.getElementById('top').style.backgroundColor=c?'rgba('+c+',.08)':'';document.getElementById('bottom').style.borderTopColor=c?'rgba('+c+',.45)':''}
+applyPal();applyToko();
+const paper=$('paper'),stain=$('stain'),fx=$('fx'),sc=stain.getContext('2d'),fc=fx.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){const r=paper.getBoundingClientRect();if(Math.abs(r.width-W)<1&&Math.abs(r.height-H)<1)return;
+ const old=W?(()=>{const c=document.createElement('canvas');c.width=stain.width;c.height=stain.height;c.getContext('2d').drawImage(stain,0,0);return c})():null;
+ W=r.width;H=r.height;DPR=Math.min(2,window.devicePixelRatio||1);
+ for(const c of[stain,fx]){c.width=W*DPR;c.height=H*DPR}
+ sc.setTransform(DPR,0,0,DPR,0,0);fc.setTransform(DPR,0,0,DPR,0,0);
+ if(old)sc.drawImage(old,0,0,W,H);else paintCov()}
+function paintCov(){grain();if(S.cov>0){sc.fillStyle='rgba('+INK+','+Math.min(.97,S.cov*1.05)+')';sc.fillRect(0,0,W,H)}}
+// 1秒あたりの染まりやすさ（放置の計算用。指は数えない）
+function covK(S){const p=echoP(S),n=1/(1-p),ev=[];const rt=rate(S);if(rt>0){const iv=Math.max(1/rt,.12);ev.push([1/iv,iv*rt])}if(rainDrops(S))ev.push([rainDrops(S)/rainEvery(S),rainAmt(S)]);let k=0;for(const [f,amt] of ev){const v=amt*weight(S);const r=Math.min(60,3+1.6*Math.log10(1+v)+1);const c=Math.min(.5,Math.PI*r*r*.55*.16/(W*H||1)/dyeHard(S));k+=f*n*-Math.log(1-c)}return k}
+function grain(){sc.clearRect(0,0,W,H);for(let i=0;i<W*H/90;i++){sc.fillStyle='rgba(120,100,70,'+(Math.random()*.06)+')';sc.fillRect(Math.random()*W,Math.random()*H,1,1)}
+ sc.strokeStyle='rgba(120,100,70,.05)';for(let i=0;i<40;i++){sc.beginPath();const x=Math.random()*W,y=Math.random()*H;sc.moveTo(x,y);sc.quadraticCurveTo(x+Math.random()*30-15,y+Math.random()*30-15,x+Math.random()*60-30,y+Math.random()*60-30);sc.stroke()}}
+window.addEventListener('resize',resize);
+
+const rings=[];const pend=[];
+// 墨のにじみ。一滴が重いほど大きく、紙は早く黒くなる
+function blot(x,y,r,al){
+ const g=sc.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,'rgba('+INK+','+al+')');g.addColorStop(.6,'rgba('+INK+','+(al*.7)+')');g.addColorStop(1,'rgba('+INK+',0)');
+ sc.fillStyle=g;sc.beginPath();sc.arc(x,y,r,0,Math.PI*2);sc.fill();
+ S.cov+=(1-S.cov)*Math.min(.5,Math.PI*r*r*.55*al/(W*H||1));
+}
+function drop(x,y,amount,chain,tap,side){
+ if(full(S)){if(tap&&rings.length<30)rings.push({x,y,t:0,life:1.2,R:60,a:.5,n:1});return}
+ const red=S.hy>=3&&chain>=9;
+ const v=amount*weight(S)*chainBonus(S,chain)*(tap?tapMul(S):1)*(red?2:1);gain(S,v);
+ const r=Math.min(60,3+1.6*Math.log10(1+v)+chain*.6);
+ blot(x,y,r/Math.sqrt(dyeHard(S)),S.lite?.13:.16);
+ if(red&&rings.length<90)rings.push({x,y,t:0,life:1.6,R:r*3+40,a:.7,n:1,shu:true});
+ const lim=S.lite?20:70;
+ if(rings.length<lim)rings.push({x,y,t:0,life:1.5+chain*.05,R:r*3+30+chain*5,a:Math.min(1,.4+chain*.06),n:S.lite?1:(chain>3?3:2)});
+ if(chain>=2)float(x,y-6,'連鎖 '+kan(chain+1),true);
+ else if(Math.random()<.3)float(x,y-6,'+'+fmt(v),false);
+ if(Math.random()<echoP(S)){
+  const a=Math.random()*Math.PI*2,d=r*.8+25+Math.random()*40;
+  const nx=Math.max(16,Math.min(W-16,x+Math.cos(a)*d)),ny=Math.max(16,Math.min(H-16,y+Math.sin(a)*d));
+  pend.push({at:performance.now()+Math.max(70,230-chain*10),x:nx,y:ny,amount,chain:chain+1,tap,side});
+  if(!side&&Math.random()<branchP(S)){const b2=a+Math.PI*(0.6+Math.random()*.8);pend.push({at:performance.now()+Math.max(70,230-chain*10)+40,x:Math.max(16,Math.min(W-16,x+Math.cos(b2)*d)),y:Math.max(16,Math.min(H-16,y+Math.sin(b2)*d)),amount,chain:chain+1,tap,side:true});if(Math.random()<.5)float(x,y+14,'分',true)}
+ } else if(chain>=4)chainEnd(chain+1,x,y);
+}
+const KN='〇一二三四五六七八九';
+function kan(n){if(n<10)return KN[n];if(n<20)return '十'+(n%10?KN[n%10]:'');if(n<100)return KN[Math.floor(n/10)]+'十'+(n%10?KN[n%10]:'');return String(n)}
+let floatsN=0;
+function float(x,y,t,ch){if(floatsN>(S.lite?6:18))return;const d=document.createElement('div');d.className='fl'+(ch?' ch':'');d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';$('floats').appendChild(d);floatsN++;setTimeout(()=>{d.remove();floatsN--},1100)}
+function chainEnd(n,x,y){if(n>S.best)S.best=n;if(!S.lite&&rings.length<90)rings.push({x,y,t:0,life:2.4,R:120+n*8,a:.6,n:1,shu:true})}
+
+paper.addEventListener('pointerdown',e=>{const r=paper.getBoundingClientRect();drop(e.clientX-r.left,e.clientY-r.top,1,0,true);$('hint').style.display='none'});
+
+let autoT=0,rainT=0,buyT=0,last=performance.now();
+function frame(now){
+ const dt=Math.min(.1,(now-last)/1000);last=now;resize();
+ const rt=full(S)?0:rate(S);
+ if(rt>0){const iv=Math.max(1/rt,0.12);autoT+=dt;
+  while(autoT>=iv){autoT-=iv;drop(20+Math.random()*(W-40),20+Math.random()*(H-40),iv*rt,0)}}
+ if(S.lv.a&&!full(S)){rainT+=dt;if(rainT>=rainEvery(S)){rainT=0;rain()}}
+ buyT+=dt;if(buyT>.5){buyT=0;if(autoBuy(S))uiNow()}
+ for(let i=pend.length-1;i>=0;i--)if(now>=pend[i].at){const p=pend.splice(i,1)[0];drop(p.x,p.y,p.amount,p.chain,p.tap,p.side)}
+ const dark=S.cov>.55;paper.classList.toggle('dark',dark);paper.classList.toggle('full',full(S));
+ if(full(S)&&!S.dyed){S.dyed=true;pend.length=0;sc.fillStyle='rgba('+INK+',.55)';sc.fillRect(0,0,W,H);save();
+  if(hasTsugi(S)&&S.tsugi)setTimeout(()=>{if(full(S))doSwap()},1400);else tip('染め上がった。もう滴は入らない。「替」で染めた紙が1枚増える。')}
+ const col=dark?PAPER:INK;
+ fc.clearRect(0,0,W,H);
+ for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt;const k=g.t/g.life;if(k>=1){rings.splice(i,1);continue}
+  for(let j=0;j<g.n;j++){const kk=k-j*.13;if(kk<=0)continue;const e=1-Math.pow(1-kk,3);
+   fc.strokeStyle=g.shu?'rgba(214,80,60,'+(g.a*(1-kk))+')':'rgba('+col+','+(g.a*(1-kk)*(j?0.5:0.8))+')';
+   fc.lineWidth=(g.shu?1.4:1.6)*(1-kk)+.3;fc.beginPath();fc.arc(g.x,g.y,4+e*g.R,0,Math.PI*2);fc.stroke()}}
+ histT+=dt;if(histT>0.15){histT=0;uiNow()}
+ requestAnimationFrame(frame);
+}
+function rain(){const n=rainDrops(S),amt=rainAmt(S),t0=performance.now();
+ for(let i=0;i<n;i++)pend.push({at:t0+i*(1200/n),x:20+Math.random()*(W-40),y:20+Math.random()*(H-40),amount:amt,chain:0})}
+
+/* UI */
+const ups=$('ups');
+UP.forEach(u=>{const b=document.createElement('button');b.className='up';b.id='u_'+u.id;b.innerHTML='<span class="lv"></span><div class="k"></div><div class="ef"></div><div class="c"></div>';
+ longPress(b,()=>tip(unlocked(S,u)?u.k+'：'+u.desc:(u.hy?'一度表装すると現れる。':'まだ現れていない。これまでの滴の合計が '+fmt(u.un)+' になると現れる。')),
+  ()=>{if(!unlocked(S,u)){tip(u.hy?'一度表装すると現れる。':'これまでの滴の合計が '+fmt(u.un)+' になると現れる。（あと '+fmt(u.un-S.total)+'）');return}
+   if(buy(S,u.id)){b.animate&&b.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:180});uiNow()}});ups.appendChild(b)});
+function longPress(el,onLong,onTap){let tm=null,fired=false;
+ el.addEventListener('pointerdown',()=>{fired=false;tm=setTimeout(()=>{fired=true;onLong()},450)});
+ const cancel=()=>clearTimeout(tm);el.addEventListener('pointerleave',cancel);el.addEventListener('pointercancel',cancel);el.addEventListener('pointerup',cancel);
+ el.addEventListener('click',()=>{if(fired){fired=false;return}hideTip();onTap()});
+ el.addEventListener('contextmenu',e=>e.preventDefault())}
+let tipT=0;function tip(t){const d=$('tip');d.textContent=t;d.classList.add('on');clearTimeout(tipT);tipT=setTimeout(hideTip,3400)}
+function hideTip(){$('tip').classList.remove('on')}
+$('ink').addEventListener('click',()=>tip('滴：墨の量。強化に使う。'));
+$('rate').addEventListener('click',()=>tip('毎秒：ひとりでに増える量の目安。染まり：紙の黒さ。100%で染め上がり、滴はもう入らない。'));
+$('sheetInfo').addEventListener('click',()=>tip('濃さ：替えるともらえる。1つで全部の滴+10%。墨玉を使っても減らない。染めた紙：1枚で全部の滴+10%。表装に要る枚数は蔵で見られる。'));
+$('pinfo').addEventListener('click',()=>tip('濃さは、この表装の間に集めた滴の合計で決まる。'));
+
+let histT=0;
+function efTxt(u){switch(u.id){
+ case 'w':return '一滴 '+fmt(weight(S));case 'r':return '毎秒 '+rate(S).toFixed(1);
+ case 'e':return Math.round(echoP(S)*100)+'%';case 't':return '指 ×'+tapMul(S);
+ case 's':return '連鎖 +'+Math.round(stepB(S)*100)+'%';
+ case 'a':return S.lv.a?rainDrops(S)+'粒':'なし';case 'b':return '二股 '+Math.round(branchP(S)*100)+'%'}}
+function uiNow(){
+ $('ink').innerHTML=fmt(S.ink)+'<small>滴</small>';
+ const ps=perSec(S);
+ const sm='染まり '+Math.min(100,Math.floor(S.cov/DYE*100))+'%';
+ $('rate').textContent=full(S)?'染め上がり　'+sm:ps>0?'毎秒 '+fmt(ps)+' 滴　'+sm:(S.total>0?'もっと触れる　'+sm:'紙に触れて、墨を落とす');
+ $('sheetInfo').innerHTML=(S.sheets>1||S.hy)?((S.hy?PAL[S.hy%PAL.length][1]+'・':'')+'濃さ '+fmt(S.earned)+'（×'+fmt(mult(S))+'）　墨玉 '+fmt(S.koi)+'<br>'+((S.size||0)?sz(S).n+'・':'')+'染めた紙 '+fmt(S.mai)+'枚'+(S.mai?'（×'+(1+0.1*S.mai).toFixed(1)+'）':'')+(S.hy?'　掛け軸 '+S.hy+'本':'')+([S.toko,S.hy>=TOKO2?S.toko2:-1].filter(c=>c>=0).length?'　床の間：'+[S.toko,S.hy>=TOKO2?S.toko2:-1].filter(c=>c>=0).map(c=>PAL[c][1].replace(/い?の?紙/,'')).join('・'):'')):'';
+ if(!S.hyTip&&S.mai>=hyNeed(S)){S.hyTip=true;tip('染めた紙が'+hyNeed(S)+'枚になった。蔵で「表装」ができる。')}
+ UP.forEach(u=>{const b=$('u_'+u.id);const ok=unlocked(S,u);b.classList.toggle('lock',!ok);
+  if(!ok){b.classList.remove('no');b.querySelector('.k').textContent='？';b.querySelector('.lv').textContent='';b.querySelector('.ef').textContent='';b.querySelector('.c').textContent='　';return}
+  const c=cost(S,u.id);b.classList.toggle('no',S.ink<c);b.querySelector('.k').textContent=u.k;
+  b.querySelector('.lv').textContent=S.lv[u.id];b.querySelector('.ef').textContent=efTxt(u);b.querySelector('.c').textContent=fmt(c)});
+ const g=koiGain(S);
+ $('seal').classList.toggle('no',!canSwap(S));
+ $('kura').classList.toggle('hide',S.sheets<2&&S.koi<1&&!S.hy);
+ $('kura').classList.toggle('dot',rkGain(S)>=1||PERM.some(p=>!pmax(p,S)&&!(p.id==='j'&&hasDeshi(S))&&!(p.id==='c'&&hasTsugi(S))&&S.koi>=pcost(S,p.id)));
+ if(full(S)){$('pinfo').innerHTML='<span class="warn">染め上がり</span><br>替えると 染めた紙 <b>+'+ohban(S)+'</b>'+(g?'・濃さ +'+fmt(g):'')}
+ else if(g<1){const need=KB*Math.pow(S.earned+1,KE)-S.cyc;$('pinfo').innerHTML='替える：あと <b>'+fmt(Math.max(0,need))+'</b> 滴'}
+ else{const nx=KB*Math.pow(S.earned+g+1,KE)-S.cyc;$('pinfo').innerHTML='替えると 濃さ <b>+'+fmt(g)+'</b>'+'<br>+'+fmt(g+1)+'まで あと '+fmt(Math.max(0,nx))+' 滴'}
+ if($('ovK').classList.contains('on'))kuraUi();
+}
+$('seal').addEventListener('click',()=>{const g=koiGain(S);if(!canSwap(S)){tip('もう少し滴を集めると、替えられる。');return}
+ $('pText').innerHTML='この紙と紙の強化は消える。<br>'+(g?'濃さ <b>'+fmt(S.earned)+' → '+fmt(S.earned+g)+'</b>（全部の滴 ×'+fmt(mult(S))+' → ×'+fmt(1+koiPow(S)*(S.earned+g))+'）<br>墨玉も +'+fmt(g):'濃さは増えない')+(full(S)?'<br>染め上がった紙なので、<b>染めた紙 +'+ohban(S)+'</b>':'<br>染め上がっていないので、染めた紙には数えない');$('ovP').classList.add('on')});
+$('pNo').onclick=()=>$('ovP').classList.remove('on');
+$('pYes').onclick=()=>{$('ovP').classList.remove('on');doSwap()};
+function thumb(){try{const c=document.createElement('canvas');c.width=36;c.height=46;const x=c.getContext('2d');x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--paper');x.fillRect(0,0,36,46);x.drawImage(stain,0,0,36,46);return c.toDataURL('image/jpeg',.6)}catch(e){return ''}}
+function doSwap(){const wasFull=full(S);const th=wasFull?thumb():'';if(!prestige(S))return;if(wasFull&&th){S.cur.push(th);if(S.cur.length>12)S.cur.splice(Math.floor(Math.random()*12),1)}rings.length=0;pend.length=0;save();
+ $('stamp').animate([{opacity:0,transform:'scale(2.2) rotate(-8deg)'},{opacity:1,transform:'scale(1) rotate(-8deg)',offset:.35},{opacity:1,transform:'scale(1) rotate(-8deg)',offset:.7},{opacity:0,transform:'scale(1) rotate(-8deg)'}],{duration:1100,easing:'ease-out'});
+ const cv=$('cover');cv.animate([{transform:'translateY(110%)'},{transform:'translateY(0)'}],{duration:500,delay:350,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).onfinish=()=>{grain();cv.animate([{transform:'translateY(0)'},{transform:'translateY(-110%)'}],{duration:450,easing:'ease-in',fill:'forwards'})};
+ uiNow()}
+/* 蔵 */
+function kuraUi(){
+ $('kuraHead').innerHTML='墨玉 <b>'+fmt(S.koi)+'</b><br>使っても濃さ（×'+fmt(mult(S))+'）は減らない。';
+ const L=$('kuraList');if(!L.children.length)PERM.forEach(p=>{const d=document.createElement('div');d.className='pm';d.innerHTML='<div class="k">'+p.k[0]+'</div><div class="d"><b>'+p.k+'</b> <span class="lv"></span><br><span class="ds"></span></div><button></button>';
+  d.querySelector('button').onclick=()=>{if(p.id==='j'&&hasDeshi(S)){S.deshi=!S.deshi;kuraUi();return}if(p.id==='c'&&hasTsugi(S)){S.tsugi=!S.tsugi;kuraUi();return}if(pbuy(S,p.id)){kuraUi();uiNow()}else if(!pmax(p,S))tip('墨玉が足りない。')};L.appendChild(d)});
+ hyouUi();sizeUi();tokoUi();
+ PERM.forEach((p,i)=>{const d=L.children[i];const mx=pmax(p,S)||(p.id==='j'&&hasDeshi(S))||(p.id==='c'&&hasTsugi(S));d.querySelector('.lv').textContent=p.max?(mx?'（あり）':''):S.pm[p.id]+'段';
+  let ds=p.desc;if(p.id==='z'&&S.pm.z)ds+=' 今：'+fmt(startInk(S))+'滴';
+  d.querySelector('.ds').textContent=ds;const b=d.querySelector('button');
+  if(p.id==='j'&&mx){b.textContent=S.deshi?'働いている':'休み中';b.classList.remove('no')}
+  else if(p.id==='c'&&mx){b.textContent=S.tsugi?'使っている':'止めている';b.classList.remove('no')}
+  else{b.textContent='墨玉 '+fmt(pcost(S,p.id));b.classList.toggle('no',S.koi<pcost(S,p.id))}})}
+const ownCols=S=>{const s=new Set();for(let i=0;i<S.hy;i++)s.add(i%PAL.length);return [...s].sort()};
+function tokoUi(){const cs=ownCols(S);$('tokoBox').style.display=cs.length?'':'none';if(!cs.length)return;
+ const B=$('tokoBtns');B.innerHTML='';const two=S.hy>=TOKO2;$('tokoH').textContent=two?'（掛け軸を2本掛ける）':'（掛け軸を1本掛ける）';
+ const row=(key,label)=>{if(two){const l=document.createElement('div');l.textContent=label;l.style.cssText='width:100%;font-size:12px;color:var(--mute)';B.appendChild(l)}
+ [-1,...cs].forEach(i=>{if(i>=0&&two&&S[key==='toko'?'toko2':'toko']===i)return;const b=document.createElement('button');const on=S[key]===i;
+  b.textContent=i<0?'なし':PAL[i][1].replace(/い?の?紙/,'')+(tkN(S,i)>1?'×'+tkN(S,i):'');b.style.cssText='flex:1 0 22%;padding:6px 2px;font-size:13px;border:1px solid var(--ink);border-radius:3px;'+(i>=0?'background:'+PAL[i][0]+';':'background:transparent;')+(on?'outline:2px solid var(--shu);outline-offset:1px;font-weight:bold':'');
+  b.onclick=()=>{S[key]=i;applyToko();tokoUi();uiNow();save()};B.appendChild(b)})};
+ row('toko','一本目');if(two)row('toko2','二本目');
+ const ds=[S.toko,two?S.toko2:-1].filter(c=>c>=0).map(c=>PAL[c][1]+(tkN(S,c)>1?tkN(S,c)+'本':'')+'：'+tokoDesc(c,tkN(S,c)));
+ $('tokoTxt').textContent=ds.length?ds.join('／')+'。同じ色が多いほど強い。':'何も掛けていない。'}
+function sizeUi(){const ok=SIZES.map((z,i)=>sizeOk(S,i));$('sizeBox').style.display=ok[1]?'':'none';if(!ok[1])return;
+ const B=$('sizeBtns');B.innerHTML='';SIZES.forEach((z,i)=>{if(!ok[i])return;const b=document.createElement('button');b.textContent=z.n;b.style.cssText='flex:1;padding:6px;font-size:13px;border:1px solid var(--ink);border-radius:3px;background:'+(S.nextSize===i?'var(--ink);color:var(--paper)':'transparent');b.onclick=()=>{S.nextSize=i;sizeUi();uiNow()};B.appendChild(b)});
+ const n=SIZES[S.nextSize||0];$('sizeTxt').textContent=n.n+'：染めにくさ ×'+n.hard+'・染め上がると '+n.cnt+'枚分'+((S.nextSize||0)!==(S.size||0)?'（次の紙から）':'（今の紙）')}
+let hySure=false;
+function hyouUi(){const g=rkGain(S);const b=$('hyouB');
+ $('hyouTxt').innerHTML=(S.hy?'掛け軸 <b>'+S.hy+'本</b>：全部の滴 ×'+fmt(Math.pow(KAKE,S.hy))+'<br>':'')+
+  (g<1?(S.mai<hyNeed(S)?'染めた紙 '+fmt(hyNeed(S))+'枚で表装できる（今 '+fmt(S.mai)+'枚）':''):'染めた紙 '+fmt(S.mai)+'枚を掛け軸に仕立てる。<br>掛け軸 '+S.hy+'本 → <b>'+(S.hy+1)+'本</b>（全部の滴 ×'+fmt(Math.pow(KAKE,S.hy+1))+'）<br>濃さ・墨玉・蔵の道具・染めた紙は全部消える。<br>次は'+PAL[(S.hy+1)%PAL.length][1]+'になる。');
+ $('galB').style.display=(S.scrolls.length||S.cur.length)?'':'none';
+ $('hyouMs').innerHTML=MS.map(m=>'<div class="ms'+(S.hy>=m.n?' ok':'')+'">'+(S.hy>=m.n?'✓ ':'・')+'表装'+kan(m.n)+'回：'+m.t+'</div>').join('');
+ b.classList.toggle('no',g<1);b.classList.toggle('sure',hySure);b.textContent=hySure?'本当に表装する':'表装する'}
+$('hyouB').onclick=()=>{if(rkGain(S)<1){tip('染めた紙が'+fmt(hyNeed(S))+'枚になると表装できる。');return}
+ if(!hySure){hySure=true;hyouUi();return}hySure=false;
+ const sc0={p:S.hy%PAL.length,n:S.mai,r:rkGain(S),th:S.cur.slice(0,12)};
+ if(!hyousou(S))return;S.scrolls.push(sc0);if(S.scrolls.length>24)S.scrolls.shift();S.cur=[];$('ovK').classList.remove('on');rings.length=0;pend.length=0;save();
+ const st=$('stamp');st.textContent='装';st.animate([{opacity:0,transform:'scale(2.2) rotate(-8deg)'},{opacity:1,transform:'scale(1) rotate(-8deg)',offset:.35},{opacity:1,transform:'scale(1) rotate(-8deg)',offset:.75},{opacity:0,transform:'scale(1) rotate(-8deg)'}],{duration:1500,easing:'ease-out'}).onfinish=()=>{st.textContent='替'};
+ const cv=$('cover');cv.animate([{transform:'translateY(110%)'},{transform:'translateY(0)'}],{duration:600,delay:400,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).onfinish=()=>{applyPal();grain();cv.animate([{transform:'translateY(0)'},{transform:'translateY(-110%)'}],{duration:500,easing:'ease-in',fill:'forwards'});tip('表装した。'+PAL[S.hy%PAL.length][1]+'から、また始まる。')};
+ uiNow()};
+function galUi(){const G=$('gList');G.innerHTML='';
+ $('gNowH').textContent=S.cur.length?'いま染めている紙（'+S.mai+'枚）':'';$('gNow').innerHTML=S.cur.map(t=>'<img src="'+t+'">').join('');
+ if(!S.scrolls.length){G.innerHTML='<div style="color:var(--mute);font-size:13px">まだ掛け軸はない。染めた紙を集めて表装すると、ここに飾られる。</div>';return}
+ S.scrolls.slice().reverse().forEach((s,i)=>{const d=document.createElement('div');d.className='scroll';
+  d.innerHTML='<div class="rod"></div><div class="body" style="background:'+PAL[s.p][0]+'">'+s.th.map(t=>'<img src="'+t+'">').join('')+'<div class="rk">印</div></div><div class="rod"></div><div class="cap">'+PAL[s.p][1]+'・'+s.n+'枚</div>';G.appendChild(d)})}
+$('galB').onclick=()=>{galUi();$('ovG').classList.add('on')};$('gClose').onclick=()=>$('ovG').classList.remove('on');
+$('kura').onclick=()=>{hySure=false;kuraUi();$('ovK').classList.add('on')};$('kClose').onclick=()=>{hySure=false;$('ovK').classList.remove('on')};
+$('helpB').onclick=()=>$('ovH').classList.add('on');$('hClose').onclick=()=>$('ovH').classList.remove('on');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tp').forEach((p,i)=>p.classList.toggle('on',i==b.dataset.t))});
+function liteLbl(){$('liteB').textContent='演出：'+(S.lite?'軽め':'普通')}
+$('liteB').onclick=()=>{S.lite=!S.lite;liteLbl();save()};liteLbl();
+if(!S.seen)$('ovW').classList.add('on');$('wGo').onclick=()=>{S.seen=true;$('ovW').classList.remove('on');save()};
+if(S.total>0)$('hint').style.display='none';
+setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+resize();
+(function(){const dt=Math.min(8*3600,Math.max(0,(Date.now()-S.t)/1000));if(dt<30||full(S))return;
+ const k=covK(S);let te=dt;if(k>0){const tf=Math.log((1-S.cov)/(1-DYE))/k;te=Math.min(dt,Math.max(0,tf));S.cov=dt>=tf?DYE:1-(1-S.cov)*Math.exp(-k*dt)}
+ const v=perSec(S)*te;if(v>=1){gain(S,v);paintCov();setTimeout(()=>tip('留守の間に '+fmt(v)+' 滴'+(full(S)?'。紙は染め上がった。':'')),600)}})();
+uiNow();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
