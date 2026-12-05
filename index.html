@@ -16,7 +16,9 @@ button{font-family:inherit;color:var(--ink)}
 #ink small{font-size:18px;margin-left:4px;color:var(--mute)}
 #rate{font-size:13px;color:var(--mute);margin-top:4px}
 #sheetInfo{font-size:12px;color:var(--mute);margin-top:2px;min-height:1em}
-#corner{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:6px}
+#menuB{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 8px);width:38px;height:34px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;line-height:30px;padding:0;border-radius:3px}
+.mi{display:block;width:100%;text-align:left;font-size:15px;padding:12px 10px;margin-top:8px;border:1px solid var(--line);background:transparent;border-radius:3px}
+#corner{display:none;position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:6px}
 .tb{border:1px solid var(--line);background:transparent;color:var(--mute);font-size:11px;padding:4px 7px;border-radius:3px;white-space:nowrap}
 #paper{position:relative;flex:1;overflow:hidden;touch-action:none}
 #paper canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -93,7 +95,7 @@ dt{font-weight:bold;margin-top:6px}dd{margin:0 0 4px 1em;color:#4a453d}
 <body>
 <div id="app">
  <div id="top">
-  <div id="corner"><button class="tb" id="helpB">遊び方</button><button class="tb" id="liteB">演出：普通</button></div>
+  <button id="menuB" aria-label="メニュー">☰</button>
   <div id="ink">0<small>滴</small></div>
   <div id="rate">紙に触れて、墨を落とす</div>
   <div id="sheetInfo"></div>
@@ -134,10 +136,17 @@ dt{font-weight:bold;margin-top:6px}dd{margin:0 0 4px 1em;color:#4a453d}
  <div id="gList"></div>
  <div class="btns"><button class="pri" id="gClose">閉じる</button></div>
 </div></div>
+<div class="ov" id="ovM"><div class="card">
+ <h2>メニュー</h2>
+ <button class="mi" id="helpB">遊び方・用語</button>
+ <button class="mi" id="galM">掛け軸を見る</button>
+ <button class="mi" id="liteB">演出：普通</button>
+ <div class="btns"><button class="pri" id="mClose">閉じる</button></div>
+</div></div>
 <div class="ov" id="ovH"><div class="card">
  <h2>墨と波紋</h2>
  <div class="tabs"><button data-t="0" class="on">遊び方</button><button data-t="1">紙の強化</button><button data-t="2">蔵</button><button data-t="3">用語</button></div>
- <div class="tp on">紙に触れると墨が一滴落ちて、<b>滴</b>が増える。<br>滴で下の強化を買う。滴をたくさん集めると、新しい強化が現れる。<br>滴がたまったら朱の印「<b>替</b>」で新しい紙へ。強化は消えるけど<b>濃さ</b>が残って、次の紙はもっと速く黒く染まる。<br>紙を替えると<b>墨玉</b>も同じ数だけもらえる。墨玉は「<b>蔵</b>」でずっと残る道具に替えられる。使っても濃さは減らない。<br><b>いつ替えるか・どの道具を買うか</b>が考えどころ。<br>強くなるほど一滴が大きくなって、紙が早く黒く染まる。紙が<b>染め上がる</b>と、もう滴は入らない。替えると<b>染めた紙</b>が1枚増える（1枚で全部の滴+10%）。<br>染めた紙が10枚たまると（2回目は30枚、3回目は90枚…）、蔵で<b>表装</b>ができる。染めた紙を<b>掛け軸</b>に仕立てる。そのかわり濃さ・墨玉・蔵の道具・染めた紙は消える。掛け軸はずっと残って、1本ごとに全部の滴が1.6倍。新しい仕組みも開く。<br>※ ボタンは長押しで説明。表示はタップで説明。</div>
+ <div class="tp on">紙に触れると墨が一滴落ちて、<b>滴</b>が増える。<br>滴で下の強化を買う。滴をたくさん集めると、新しい強化が現れる。<br>滴がたまったら朱の印「<b>替</b>」で新しい紙へ。強化は消えるけど<b>濃さ</b>が残って、次の紙はもっと速く黒く染まる。<br>紙を替えると<b>墨玉</b>も同じ数だけもらえる。墨玉は「<b>蔵</b>」でずっと残る道具に替えられる。使っても濃さは減らない。<br><b>いつ替えるか・どの道具を買うか</b>が考えどころ。<br>強くなるほど一滴が大きくなって、紙が早く黒く染まる。紙が<b>染め上がる</b>と、もう滴は入らない。替えると<b>染めた紙</b>が1枚増える（1枚で全部の滴+10%）。<br>染めた紙が10枚たまると（2回目は30枚、3回目は90枚…）、蔵で<b>表装</b>ができる。染めた紙を<b>掛け軸</b>に仕立てる。そのかわり濃さ・墨玉・蔵の道具・染めた紙は消える。掛け軸はずっと残って、1本ごとに全部の滴が1.6倍。新しい仕組みも開く。<br>※ ボタンは長押しで説明。表示はタップで説明。左上の☰から、遊び方・掛け軸・演出の切り替え。</div>
  <div class="tp"><dl>
   <dt>重</dt><dd>一滴が重くなる。10段ごとに2.5倍。</dd>
   <dt>雫</dt><dd>ひとりでに墨が落ちる。</dd>
@@ -441,7 +450,9 @@ function galUi(){const G=$('gList');G.innerHTML='';
   d.innerHTML='<div class="rod"></div><div class="body" style="background:'+PAL[s.p][0]+'">'+s.th.map(t=>'<img src="'+t+'">').join('')+'<div class="rk">印</div></div><div class="rod"></div><div class="cap">'+PAL[s.p][1]+'・'+s.n+'枚</div>';G.appendChild(d)})}
 $('galB').onclick=()=>{galUi();$('ovG').classList.add('on')};$('gClose').onclick=()=>$('ovG').classList.remove('on');
 $('kura').onclick=()=>{hySure=false;kuraUi();$('ovK').classList.add('on')};$('kClose').onclick=()=>{hySure=false;$('ovK').classList.remove('on')};
-$('helpB').onclick=()=>$('ovH').classList.add('on');$('hClose').onclick=()=>$('ovH').classList.remove('on');
+$('menuB').onclick=()=>{$('galM').style.display=(S.scrolls.length||S.cur.length)?'':'none';$('ovM').classList.add('on')};$('mClose').onclick=()=>$('ovM').classList.remove('on');
+$('galM').onclick=()=>{$('ovM').classList.remove('on');galUi();$('ovG').classList.add('on')};
+$('helpB').onclick=()=>{$('ovM').classList.remove('on');$('ovH').classList.add('on')};$('hClose').onclick=()=>$('ovH').classList.remove('on');
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tp').forEach((p,i)=>p.classList.toggle('on',i==b.dataset.t))});
 function liteLbl(){$('liteB').textContent='演出：'+(S.lite?'軽め':'普通')}
 $('liteB').onclick=()=>{S.lite=!S.lite;liteLbl();save()};liteLbl();
