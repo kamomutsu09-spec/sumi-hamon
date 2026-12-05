@@ -147,7 +147,7 @@ dt{font-weight:bold;margin-top:6px}dd{margin:0 0 4px 1em;color:#4a453d}
   <dt>雨</dt><dd>ときどき墨の雨がまとめて降る。</dd>
   <dt>分</dt><dd>一度表装すると現れる。響の波紋が、ときどき二股に分かれる。</dd></dl></div>
  <div class="tp">一度紙を替えると現れる。墨玉を払って、ずっと残る道具を買う。<dl>
-  <dt>太筆</dt><dd>一滴が2倍ずつ。</dd>
+  <dt>太筆</dt><dd>1段ごとに一滴+100%（2段で3倍、5段で6倍）。</dd>
   <dt>早磨</dt><dd>新しい紙を、滴を持った状態で始める。</dd>
   <dt>濃墨</dt><dd>濃さ1つあたりの力が強くなる（+2.5%ずつ）。</dd>
   <dt>弟子</dt><dd>いちばん安い紙の強化を勝手に買ってくれる（圧は後回し）。</dd><dt>継紙</dt><dd>紙が染め上がったら、自動で替える。</dd></dl>弟子と継紙は、一度買えば表装しても消えない。</div>
@@ -181,7 +181,7 @@ const UP=[
  {id:'b',k:'分',base:1e6, g:3,   un:0,hy:1,desc:'響の波紋が、ときどき二股に分かれる。'}
 ];
 const PERM=[
- {id:'f',k:'太筆',base:3, g:2.5,desc:'一滴が2倍ずつ。'},
+ {id:'f',k:'太筆',base:2, g:1.7,desc:'1段ごとに一滴+100%（2段で3倍、5段で6倍）。'},
  {id:'z',k:'早磨',base:4, g:3,  desc:'新しい紙を滴を持って始める。'},
  {id:'k',k:'濃墨',base:10,g:2.5,desc:'濃さ1つの力が+2.5%ずつ強くなる。'},
  {id:'j',k:'弟子',base:15,g:1,max:1,desc:'いちばん安い紙の強化を勝手に買う。'},
@@ -200,7 +200,7 @@ const mult=S=>1+koiPow(S)*S.earned;
 const tkN=(S,c)=>S.hy>c?Math.floor((S.hy-1-c)/6)+1:0;
 const TOKO2=8;
 const tk=(S,c)=>(S.toko===c||(S.hy>=TOKO2&&S.toko2===c))?tkN(S,c):0;
-const weight=S=>(1+S.lv.w)*Math.pow(2.5,Math.floor(S.lv.w/10))*(1+tk(S,0))*Math.pow(2,S.pm.f)*Math.pow(KAKE,S.hy)*(1+0.1*S.mai)*mult(S);
+const weight=S=>(1+S.lv.w)*Math.pow(2.5,Math.floor(S.lv.w/10))*(1+tk(S,0))*(1+S.pm.f)*Math.pow(KAKE,S.hy)*(1+0.1*S.mai)*mult(S);
 const tapMul=S=>1+S.lv.t;
 const rate=S=>0.5*S.lv.r*(1+tk(S,5));
 const echoP=S=>0.9*(1-Math.pow(0.88,S.lv.e+6*tk(S,1)));
