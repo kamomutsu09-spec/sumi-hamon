@@ -323,11 +323,13 @@ function frame(now){
  const dark=S.cov>.55;paper.classList.toggle('dark',dark);paper.classList.toggle('full',full(S));
  if(full(S)&&!S.dyed){S.dyed=true;pend.length=0;sc.fillStyle='rgba('+INK+',.55)';sc.fillRect(0,0,W,H);save();
   if(hasTsugi(S)&&S.tsugi)setTimeout(()=>{if(full(S))doSwap(true)},300);else tip('染め上がった。もう滴は入らない。「替」で染めた紙が1枚増える。')}
- const col=dark?PAPER:INK;
+ const inkA=INK.split(',').map(Number),papA=PAPER.split(',').map(Number),cw=W/GC,ch=H/GR;
+ // 波紋の色は、その場所の黒さに合わせて墨色→紙色へなめらかに変える
+ const ringCol=(x,y)=>{const i=Math.max(0,Math.min(GC-1,Math.floor(x/cw))),j=Math.max(0,Math.min(GR-1,Math.floor(y/ch)));const v=S.grid?S.grid[j*GC+i]:0;let t=(v-.3)/.4;t=t<0?0:t>1?1:t;t=t*t*(3-2*t);return inkA.map((c,k)=>Math.round(c+(papA[k]-c)*t)).join(',')};
  fc.clearRect(0,0,W,H);
  for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt;const k=g.t/g.life;if(k>=1){rings.splice(i,1);continue}
   for(let j=0;j<g.n;j++){const kk=k-j*.13;if(kk<=0)continue;const e=1-Math.pow(1-kk,3);
-   fc.strokeStyle=g.shu?'rgba(214,80,60,'+(g.a*(1-kk))+')':'rgba('+col+','+(g.a*(1-kk)*(j?0.5:0.8))+')';
+   fc.strokeStyle=g.shu?'rgba(214,80,60,'+(g.a*(1-kk))+')':'rgba('+(g.col||(g.col=ringCol(g.x,g.y)))+','+(g.a*(1-kk)*(j?0.5:0.8))+')';
    fc.lineWidth=(g.shu?1.4:1.6)*(1-kk)+.3;fc.beginPath();fc.arc(g.x,g.y,4+e*g.R,0,Math.PI*2);fc.stroke()}}
  histT+=dt;if(histT>0.15){histT=0;uiNow()}
  requestAnimationFrame(frame);
