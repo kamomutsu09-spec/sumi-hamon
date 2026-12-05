@@ -397,7 +397,10 @@ function kuraUi(){
   else if(p.id==='c'&&mx){b.textContent=S.tsugi?'使っている':'止めている';b.classList.remove('no')}
   else{b.textContent='墨玉 '+fmt(pcost(S,p.id));b.classList.toggle('no',S.koi<pcost(S,p.id))}})}
 const ownCols=S=>{const s=new Set();for(let i=0;i<S.hy;i++)s.add(i%PAL.length);return [...s].sort()};
+let tokoKey='',sizeKey='';
 function tokoUi(){const cs=ownCols(S);$('tokoBox').style.display=cs.length?'':'none';if(!cs.length)return;
+ // 中身が変わらないときはボタンを作り直さない（作り直すとタップが消える）
+ const key=[cs,S.toko,S.toko2,S.hy].join('|');if(key===tokoKey&&$('tokoBtns').children.length)return;tokoKey=key;
  const B=$('tokoBtns');B.innerHTML='';const two=S.hy>=TOKO2;$('tokoH').textContent=two?'（掛け軸を2本掛ける）':'（掛け軸を1本掛ける）';
  const row=(key,label)=>{if(two){const l=document.createElement('div');l.textContent=label;l.style.cssText='width:100%;font-size:12px;color:var(--mute)';B.appendChild(l)}
  [-1,...cs].forEach(i=>{if(i>=0&&two&&S[key==='toko'?'toko2':'toko']===i)return;const b=document.createElement('button');const on=S[key]===i;
@@ -407,6 +410,7 @@ function tokoUi(){const cs=ownCols(S);$('tokoBox').style.display=cs.length?'':'n
  const ds=[S.toko,two?S.toko2:-1].filter(c=>c>=0).map(c=>PAL[c][1]+(tkN(S,c)>1?tkN(S,c)+'本':'')+'：'+tokoDesc(c,tkN(S,c)));
  $('tokoTxt').textContent=ds.length?ds.join('／')+'。同じ色が多いほど強い。':'何も掛けていない。'}
 function sizeUi(){const ok=SIZES.map((z,i)=>sizeOk(S,i));$('sizeBox').style.display=ok[1]?'':'none';if(!ok[1])return;
+ const key=[ok,S.nextSize,S.size].join('|');if(key===sizeKey&&$('sizeBtns').children.length)return;sizeKey=key;
  const B=$('sizeBtns');B.innerHTML='';SIZES.forEach((z,i)=>{if(!ok[i])return;const b=document.createElement('button');b.textContent=z.n;b.style.cssText='flex:1;padding:6px;font-size:13px;border:1px solid var(--ink);border-radius:3px;background:'+(S.nextSize===i?'var(--ink);color:var(--paper)':'transparent');b.onclick=()=>{S.nextSize=i;sizeUi();uiNow()};B.appendChild(b)});
  const n=SIZES[S.nextSize||0];$('sizeTxt').textContent=n.n+'：染めにくさ ×'+n.hard+'・染め上がると '+n.cnt+'枚分'+((S.nextSize||0)!==(S.size||0)?'（次の紙から）':'（今の紙）')}
 let hySure=false;
