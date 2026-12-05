@@ -260,7 +260,11 @@ function resize(){const r=paper.getBoundingClientRect();if(Math.abs(r.width-W)<1
  for(const c of[stain,fx]){c.width=W*DPR;c.height=H*DPR}
  sc.setTransform(DPR,0,0,DPR,0,0);fc.setTransform(DPR,0,0,DPR,0,0);
  if(old)sc.drawImage(old,0,0,W,H);else paintCov()}
-function paintCov(){grain();if(!S.grid)return;const cw=W/GC,ch=H/GR;try{sc.filter='blur('+Math.round(cw*.45)+'px)'}catch(e){}for(let j=0;j<GR;j++)for(let i=0;i<GC;i++){const v=S.grid[j*GC+i];if(v>0){sc.fillStyle='rgba('+INK+','+Math.min(.97,v*1.1)+')';sc.fillRect(i*cw-1,j*ch-1,cw+2,ch+2)}}try{sc.filter='none'}catch(e){}}
+// 読み込み直したとき：マスの形が出ないよう、にじみを散らして描き直す
+function paintCov(){grain();if(!S.grid)return;const cw=W/GC,ch=H/GR,R=Math.max(cw,ch)*1.1;
+ for(let j=0;j<GR;j++)for(let i=0;i<GC;i++){const v=S.grid[j*GC+i];if(v<=0)continue;const n=4;const a=1-Math.pow(1-Math.min(.97,v),1/(n*1.6));
+  for(let k=0;k<n;k++){const x=(i+Math.random())*cw,y=(j+Math.random())*ch,r=R*(.8+Math.random()*.5);const g=sc.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,'rgba('+INK+','+a+')');g.addColorStop(.6,'rgba('+INK+','+(a*.7)+')');g.addColorStop(1,'rgba('+INK+',0)');sc.fillStyle=g;sc.beginPath();sc.arc(x,y,r,0,Math.PI*2);sc.fill()}}}
 // 1秒あたりの染まりやすさ（放置の計算用。指は数えない）
 function covK(S){const p=echoP(S),n=1/(1-p),ev=[];const rt=rate(S);if(rt>0){const iv=Math.max(1/rt,.12);ev.push([1/iv,iv*rt])}if(rainDrops(S))ev.push([rainDrops(S)/rainEvery(S),rainAmt(S)]);let k=0;for(const [f,amt] of ev){const v=amt*weight(S);const r=Math.min(60,3+1.6*Math.log10(1+v)+1);const c=Math.min(.5,Math.PI*r*r*.55*.16/(W*H||1)/dyeHard(S));k+=f*n*-Math.log(1-c)}return k}
 function grain(){sc.clearRect(0,0,W,H);for(let i=0;i<W*H/90;i++){sc.fillStyle='rgba(120,100,70,'+(Math.random()*.06)+')';sc.fillRect(Math.random()*W,Math.random()*H,1,1)}
