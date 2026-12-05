@@ -322,7 +322,7 @@ function frame(now){
  for(let i=pend.length-1;i>=0;i--)if(now>=pend[i].at){const p=pend.splice(i,1)[0];drop(p.x,p.y,p.amount,p.chain,p.tap,p.side)}
  const dark=S.cov>.55;paper.classList.toggle('dark',dark);paper.classList.toggle('full',full(S));
  if(full(S)&&!S.dyed){S.dyed=true;pend.length=0;sc.fillStyle='rgba('+INK+',.55)';sc.fillRect(0,0,W,H);save();
-  if(hasTsugi(S)&&S.tsugi)setTimeout(()=>{if(full(S))doSwap()},1400);else tip('染め上がった。もう滴は入らない。「替」で染めた紙が1枚増える。')}
+  if(hasTsugi(S)&&S.tsugi)setTimeout(()=>{if(full(S))doSwap(true)},300);else tip('染め上がった。もう滴は入らない。「替」で染めた紙が1枚増える。')}
  const col=dark?PAPER:INK;
  fc.clearRect(0,0,W,H);
  for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt;const k=g.t/g.life;if(k>=1){rings.splice(i,1);continue}
@@ -384,9 +384,10 @@ $('seal').addEventListener('click',()=>{const g=koiGain(S);if(!canSwap(S)){tip('
 $('pNo').onclick=()=>$('ovP').classList.remove('on');
 $('pYes').onclick=()=>{$('ovP').classList.remove('on');doSwap()};
 function thumb(){try{const c=document.createElement('canvas');c.width=36;c.height=46;const x=c.getContext('2d');x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--paper');x.fillRect(0,0,36,46);x.drawImage(stain,0,0,36,46);return c.toDataURL('image/jpeg',.6)}catch(e){return ''}}
-function doSwap(){const wasFull=full(S);const th=wasFull?thumb():'';if(!prestige(S))return;if(wasFull&&th){S.cur.push(th);if(S.cur.length>12)S.cur.splice(Math.floor(Math.random()*12),1)}rings.length=0;pend.length=0;save();
- $('stamp').animate([{opacity:0,transform:'scale(2.2) rotate(-8deg)'},{opacity:1,transform:'scale(1) rotate(-8deg)',offset:.35},{opacity:1,transform:'scale(1) rotate(-8deg)',offset:.7},{opacity:0,transform:'scale(1) rotate(-8deg)'}],{duration:1100,easing:'ease-out'});
- const cv=$('cover');cv.animate([{transform:'translateY(110%)'},{transform:'translateY(0)'}],{duration:500,delay:350,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).onfinish=()=>{grain();cv.animate([{transform:'translateY(0)'},{transform:'translateY(-110%)'}],{duration:450,easing:'ease-in',fill:'forwards'})};
+function doSwap(auto){const wasFull=full(S);const th=wasFull?thumb():'';if(!prestige(S))return;if(wasFull&&th){S.cur.push(th);if(S.cur.length>12)S.cur.splice(Math.floor(Math.random()*12),1)}rings.length=0;pend.length=0;save();
+ if(!auto)$('stamp').animate([{opacity:0,transform:'scale(2.2) rotate(-8deg)'},{opacity:1,transform:'scale(1) rotate(-8deg)',offset:.35},{opacity:1,transform:'scale(1) rotate(-8deg)',offset:.7},{opacity:0,transform:'scale(1) rotate(-8deg)'}],{duration:1100,easing:'ease-out'});
+ // 継紙（自動）のときは印を省いて、紙を素早く差し替える
+ const cv=$('cover');cv.animate([{transform:'translateY(110%)'},{transform:'translateY(0)'}],{duration:auto?200:500,delay:auto?0:350,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).onfinish=()=>{grain();cv.animate([{transform:'translateY(0)'},{transform:'translateY(-110%)'}],{duration:auto?200:450,easing:'ease-in',fill:'forwards'})};
  uiNow()}
 /* 蔵 */
 function kuraUi(){
