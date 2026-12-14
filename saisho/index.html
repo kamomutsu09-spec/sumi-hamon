@@ -77,6 +77,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 #treBook div i{position:absolute;right:2px;bottom:0;font-style:normal;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 #gRar{font-size:13px;font-weight:700;letter-spacing:.15em}#gName{font-size:26px;font-weight:700;white-space:nowrap}
 #gSum{font-size:12px;color:#cdbca4;min-height:3em;line-height:1.5}
+#warpL{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);font-size:12px;font-weight:700;color:#bfe8ff;background:#0a1824cc;border:1px solid #6ab8ff;padding:4px 10px;pointer-events:none;animation:spf .8s infinite alternate}
 #tq{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 108px);transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:8}
 #tq div{display:flex;align-items:center;gap:8px;background:#140f0ce8;border:2px solid;padding:4px 12px 4px 6px;white-space:nowrap;box-shadow:0 3px 0 #000;transition:opacity .4s,transform .3s cubic-bezier(.2,1.6,.4,1)}
 #tq svg{width:38px;height:38px}#tq b{font-size:15px}#tq small{font-size:11px;color:#e8dcc8;display:block}
@@ -100,7 +101,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 <div id="gacha"><div id="gCard"><h3 class="dg">宝箱から宝物</h3><div id="gStage"><div id="gRays"></div><div id="gIcon"></div></div><div id="gRar"></div><div id="gName" class="dg"></div><div id="gHave"></div><div id="gSum"></div><button class="btn" id="gOk" style="visibility:hidden">受け取る</button></div></div>
 <div id="banner"><b id="bnB" class="dg"></b><span id="bnS"></span></div>
 <div id="guide"></div>
-<div id="cg"><div class="r" id="cgBR"><span>リュック</span><div class="b"><i id="cgBag"></i></div></div><div class="r"><span id="cgLT">トロッコ</span><div class="b"><i id="cgLoad"></i></div></div><div class="r" id="cgTR"><span>出発まで</span><div class="b"><i id="cgTime" class="t"></i></div></div><div id="cgHint" style="display:none;margin-top:4px;font-size:11px;color:var(--pink);font-weight:700">拠点に戻って降ろそう</div></div>
+<div id="warpL" style="display:none">転送中 ⇢ 拠点</div><div id="cg"><div class="r" id="cgBR"><span>リュック</span><div class="b"><i id="cgBag"></i></div></div><div class="r"><span id="cgLT">トロッコ</span><div class="b"><i id="cgLoad"></i></div></div><div class="r" id="cgTR"><span>出発まで</span><div class="b"><i id="cgTime" class="t"></i></div></div><div id="cgHint" style="display:none;margin-top:4px;font-size:11px;color:var(--pink);font-weight:700">拠点に戻って降ろそう</div></div>
 <div id="sp"><span class="dg" id="spL">発破</span><div id="spBar"><i></i></div><span id="spN">0/20</span></div>
 
 <style>
@@ -362,6 +363,7 @@ const UPG=[
  {tab:'b',id:'cartCap',pa:'cart',x:-1,y:2.9,nm:'大型荷台', st:0, base:6000, k:5, max:15, ef:l=>'運べる割合 '+fracAt(typeof S!=='undefined'?lv(S,'cart'):0,l), d:'トロッコに積める量が増える。掘る速さに対して運べる割合が上がっていく（100%にはならないので、あふれた分はリュックへ）。'},
  {tab:'b',id:'cartSpd',pa:'cart',x:0,y:3.2,nm:'高速レール', st:0, base:8000, k:6, max:8, ef:l=>'拠点まで '+(4.5*Math.pow(0.8,l)).toFixed(1)+'秒', d:'出発したトロッコが拠点に届くまでの時間が短くなる。'},
  {tab:'b',id:'cartVal',pa:'cart',x:1,y:2.9,nm:'選鉱', st:0, base:1e4, k:7, max:20, ef:l=>'トロッコで届く岩 ×'+fmt(Math.pow(1.25,l)), d:'トロッコで運ぶ岩を途中でより分けて、拠点に届く量が1レベルごとに×1.25。'},
+ {tab:'b',id:'warp',pa:'cartSpd',x:0,y:4.3,nm:'転送装置', st:0, base:5e13, k:1, max:1, ef:l=>l?'砕いた岩はその場で全部拠点へ':'岩をワープで拠点へ送る', d:'砕いた岩を、その場でまるごと拠点へワープさせる。リュックもトロッコも満杯にならず、こぼれる岩がなくなる（選鉱の倍率もかかる）。トロッコやリュックを強化しきるくらいの岩が要る。'},
  {tab:'b',id:'relay',pa:'cartCap',x:-1,y:3.9,nm:'中継', st:0, base:5e4, k:1, max:1, ef:l=>l?'リュックの岩をトロッコへ移す':'リュックからトロッコへ', d:'トロッコに空きがあるとき、リュックの中身を自動でトロッコに移す。リュックがいっぱいでも拠点に戻らなくてよくなる。'},
  {tab:'t',id:'meteor',pa:null,x:-1,y:0,nm:'発破', st:0, base:200,  k:6,    max:8,   ef:l=>l?spNeed(l,0)+'打ごと・1打×'+fmt(meteorMul(l)):'解放する', d:'叩くたびにゲージが溜まり、満タンで次のタップが発破（大爆発）になる。爆発した所に焦げ跡が残る。'},
  {tab:'t',id:'thunder',pa:'meteor',x:-2,y:0,nm:'雷',  st:1, base:3000, k:7,    max:8,   ef:l=>l?thunderInt(l).toFixed(1)+'秒ごと・跡に落ちると×3':'解放する', d:'一定の間隔で勝手に雷が走る。焦げ跡があるとそこに吸い寄せられて、威力が3倍。'},
@@ -452,7 +454,7 @@ const $=id=>document.getElementById(id);
 let S=newState(),opt={sound:true,vib:true,lite:false,nums:false,tech:true},seen=false,guide=0,seenUp={};
 try{const d=JSON.parse(localStorage.getItem('saisho-v7')||'null');if(d&&d.opt)opt=Object.assign(opt,d.opt);}catch(e){}
 const LITE=opt.lite;
-const ICON={spill:'拾',quick:'近',cartCap:'荷',cartSpd:'軌',cartVal:'選',relay:'継',walk:'脚',vault:'宝',luck:'眼',pack:'袋',throwN:'連',weapon:'得',cart:'車',meteor:'破',thunder:'雷',rift:'裂',rain:'落',pow:'核',shv:'眼',tech:'冴',snow:'崩',head:'先',gauge:'溜',scar:'跡',tap:'打',auto:'波',val:'純',chain:'響',cap:'余',aval:'崩',beat:'拍',grav:'重',nova:'星'};
+const ICON={spill:'拾',quick:'近',cartCap:'荷',cartSpd:'軌',cartVal:'選',relay:'継',warp:'転',walk:'脚',vault:'宝',luck:'眼',pack:'袋',throwN:'連',weapon:'得',cart:'車',meteor:'破',thunder:'雷',rift:'裂',rain:'落',pow:'核',shv:'眼',tech:'冴',snow:'崩',head:'先',gauge:'溜',scar:'跡',tap:'打',auto:'波',val:'純',chain:'響',cap:'余',aval:'崩',beat:'拍',grav:'重',nova:'星'};
 const KN=['〇','一','二','三','四','五','六','七','八','九','十'];const kn=n=>n<=10?KN[n]:String(n);
 
 // ================= 3D（一人称・トンネル） =================
@@ -606,12 +608,18 @@ function makeCart(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.B
 let lastCgH=-1;const carts=[];let cartT=0,loadCart=null,baseCartT=0,prevPend=0,rateAvg=0,cartCap=1,spill=0;
 function newLoadCart(){const g=carts.find(c=>!c.visible)||makeCart();if(!carts.includes(g))carts.push(g);g.visible=true;g.userData.state='load';g.userData.t=0;for(const m of g.userData.load){m.visible=false;m.material.color.set(Math.random()<0.5?pick(CRYC[Math.min(S.stage,8)]):pick(ROCKC[Math.min(S.stage,8)]));}g.userData.rise=0;return g;}
 function toCart(p,n){if(mode!=='dig')return;const cp3=loadCart?loadCart.position:tv.copy(camera.position).add(new THREE.Vector3(0,-1.6,0.5));const full=(S.pend||0)>=cartCap*0.999;for(let k=0;k<n;k++){const T=0.55;const vx=(cp3.x-p.x)/T+(full?(Math.random()-0.2)*6:0),vz=(cp3.z-p.z)/T+(full?(Math.random()-0.5)*4:0),vy=(cp3.y+0.9-p.y)/T+11*T+(full?3:0);spawnShard(p.x,p.y,p.z,vx,vy,vz,0.22,Math.random()<0.5?pick(CRYC[Math.min(S.stage,8)]):pick(ROCKC[Math.min(S.stage,8)]));}}
+let warpT=0;
 function updCarts(rdt,dt,viewZ){
   if(!S.tr)S.tr=[];
   const iv=cartIv(lv(S,'cart'));
   // 積載量：最近の掘る速さ×出発間隔×運べる割合（cartFrac、100%には届かない）。あふれた分はリュックへ、それも満杯なら回収されない
   const inflow=Math.max(0,(S.pend||0)-prevPend);if(dt>0)rateAvg+=(inflow/dt-rateAvg)*Math.min(1,dt/8);
   const hasCart=lv(S,'cart')>0;
+  // 転送装置：砕いた岩をその場で全部拠点へ
+  const warp=lv(S,'warp')>0;$('warpL').style.display=warp&&mode!=='base'?'':'none';
+  if(warp){const v=(S.pend||0)+(S.bag||0)+(S.rec||0);if(v>0){S.sh+=((S.pend||0)+(S.bag||0))*Math.pow(1.25,lv(S,'cartVal'))+(S.rec||0);S.pend=0;S.bag=0;S.rec=0;prevPend=0;warpT+=dt;
+    if(warpT>0.25&&mode==='dig'){warpT=0;const p=camera.position.clone().addScaledVector(lookDir,2.5);p.y-=1.2;shock(p,0.9,0x9ad8ff,0.35);for(let k=0;k<3;k++)spawnShard(p.x,p.y,p.z,(Math.random()-0.5)*2,3+Math.random()*3,(Math.random()-0.5)*2,0.08,'#bfe8ff');}
+    if(mode==='base')updBaseHud();}}
   const cap=hasCart?Math.max(20*params(S).val,rateAvg*iv*cartFrac(S)):packCap(lv(S,'pack'))*params(S).val;cartCap=cap;
   const bagCap=packCap(lv(S,'pack'))*params(S).val;
   if(hasCart&&lv(S,'relay')&&(S.bag||0)>0&&(S.pend||0)<cap){const mv=Math.min(S.bag,cap-(S.pend||0));S.bag-=mv;S.pend=(S.pend||0)+mv;prevPend+=mv;}
@@ -619,10 +627,10 @@ function updCarts(rdt,dt,viewZ){
   {const bf=hasCart?Math.min(1,(S.bag||0)/bagCap):0;$('cgBR').style.display=hasCart?'':'none';$('cgBag').style.transform='scaleX('+bf+')';$('cgBR').classList.toggle('full',bf>=0.999);}
   const elapsed=mode==='dig'||mode==='in'?(loadCart?loadCart.userData.t:0):baseCartT;
   {const f=Math.min(1,(S.pend||0)/cap);$('cgLoad').style.transform='scaleX('+f+')';$('cgTime').style.transform='scaleX('+Math.min(1,elapsed/iv)+')';
-   $('cg').classList.toggle('full',f>=0.999);$('cgLT').textContent=hasCart?'トロッコ':(f>=0.999?'満杯！':'リュック');$('cg').style.display=mode==='dig'&&S.C>0?'block':'none';$('cgTR').style.display=hasCart?'':'none';{const hh=$('cg').offsetHeight;if(hh!==lastCgH){lastCgH=hh;$('sp').style.bottom='calc(env(safe-area-inset-bottom,0px) + '+(22+(hh?hh+12:0))+'px)';}}
+   $('cg').classList.toggle('full',f>=0.999);$('cgLT').textContent=hasCart?'トロッコ':(f>=0.999?'満杯！':'リュック');$('cg').style.display=mode==='dig'&&S.C>0&&!lv(S,'warp')?'block':'none';$('cgTR').style.display=hasCart?'':'none';{const hh=$('cg').offsetHeight;if(hh!==lastCgH){lastCgH=hh;$('sp').style.bottom='calc(env(safe-area-inset-bottom,0px) + '+(22+(hh?hh+12:0))+'px)';}}
    $('cgHint').style.display=(!hasCart&&f>=0.999)||(hasCart&&f>=0.999&&(S.bag||0)>=bagCap*0.999)?'block':'none';}
-  rails.visible=sleepers.visible=hasCart&&!SPACE(Math.min(S.stage,8));
-  if(!hasCart){if(loadCart){loadCart.visible=false;loadCart=null;}prevPend=S.pend||0;}
+  rails.visible=sleepers.visible=hasCart&&!SPACE(Math.min(S.stage,8));// 転送装置があってもレールは残す
+  if(!hasCart||warp){if(loadCart){loadCart.visible=false;loadCart=null;}prevPend=S.pend||0;}
   else if(mode==='dig'||mode==='in'){
     if(!loadCart)loadCart=newLoadCart();
     const u=loadCart.userData;u.t+=dt;u.rise=Math.min(1,u.rise+rdt*3);
@@ -928,14 +936,14 @@ function rainDrop(r){
 
 // ---- 景の切り替え ----
 // ================= 宇宙の道（天の川） =================
-const MW_L=30,MW_N=LITE?160:420;const milky=new THREE.Group();scene.add(milky);
+const MW_L=30,MW_N=LITE?240:640;const milky=new THREE.Group();scene.add(milky);
 {const pos=new Float32Array(MW_N*3),col=new Float32Array(MW_N*3);const pal=[[0.75,0.8,1],[1,0.8,1],[0.7,1,1],[1,1,1],[1,0.9,0.7]];
-  for(let i=0;i<MW_N;i++){const g=(Math.random()+Math.random()+Math.random()-1.5)/1.5;pos[i*3]=g*1.5;pos[i*3+1]=(Math.random()-0.5)*0.25;pos[i*3+2]=-Math.random()*MW_L;const c=pal[(Math.random()*pal.length)|0],b=0.5+Math.random()*0.5;col[i*3]=c[0]*b;col[i*3+1]=c[1]*b;col[i*3+2]=c[2]*b;}
+  for(let i=0;i<MW_N;i++){const g=(Math.random()+Math.random()+Math.random()-1.5)/1.5;pos[i*3]=g*2.7;pos[i*3+1]=(Math.random()-0.5)*0.25;pos[i*3+2]=-Math.random()*MW_L;const c=pal[(Math.random()*pal.length)|0],b=0.5+Math.random()*0.5;col[i*3]=c[0]*b;col[i*3+1]=c[1]*b;col[i*3+2]=c[2]*b;}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
   const pm=new THREE.PointsMaterial({size:0.22,map:glowTex,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
   const cv=document.createElement('canvas');cv.width=64;cv.height=8;const x=cv.getContext('2d');const gr=x.createLinearGradient(0,0,64,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(0.3,'rgba(120,110,255,0.55)');gr.addColorStop(0.5,'rgba(220,170,255,0.9)');gr.addColorStop(0.7,'rgba(120,110,255,0.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,8);
   const bm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
-  for(let k=0;k<3;k++){const t=new THREE.Group();t.add(new THREE.Points(geo,pm));const band=new THREE.Mesh(new THREE.PlaneGeometry(4.2,MW_L),bm);band.rotation.x=-Math.PI/2;band.position.set(0,-0.05,-MW_L/2);t.add(band);t.position.z=-k*MW_L;milky.add(t);}}
+  for(let k=0;k<3;k++){const t=new THREE.Group();t.add(new THREE.Points(geo,pm));const band=new THREE.Mesh(new THREE.PlaneGeometry(7.5,MW_L),bm);band.rotation.x=-Math.PI/2;band.position.set(0,-0.05,-MW_L/2);t.add(band);t.position.z=-k*MW_L;milky.add(t);}}
 function updMilky(viewZ){const show=sp0();milky.visible=show;if(!show)return;milky.position.set(0,FLOORY+0.3,Math.floor((viewZ+6)/MW_L)*MW_L+MW_L);}
 // ================= ドパ要素 =================
 // 光の柱（投げ物ドロップ）
