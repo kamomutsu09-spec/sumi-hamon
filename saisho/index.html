@@ -97,7 +97,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 <div id="chain" class="dg"></div>
 <div id="fever"></div><div id="fvT" class="dg">フィーバー！</div><div id="rainbow"></div><div id="jack" class="dg"></div>
 <div id="combo"><b class="dg" id="cbN"></b><span id="cbL">連</span><div id="cbBar"><i id="cbI"></i></div></div>
-<div id="tq"></div><div id="chest-hint">宝箱だ！ タップで開ける</div>
+<div id="tq"></div><div id="tit" class="dg"></div><div id="chest-hint">宝箱だ！ タップで開ける</div>
 <div id="gacha"><div id="gCard"><h3 class="dg">宝箱から宝物</h3><div id="gStage"><div id="gRays"></div><div id="gIcon"></div></div><div id="gRar"></div><div id="gName" class="dg"></div><div id="gHave"></div><div id="gSum"></div><button class="btn" id="gOk" style="visibility:hidden">受け取る</button></div></div>
 <div id="banner"><b id="bnB" class="dg"></b><span id="bnS"></span></div>
 <div id="guide"></div>
@@ -194,17 +194,24 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 .ic .bt{display:flex;gap:4px;margin-top:5px}.ic .bt button{flex:1;white-space:nowrap;padding:0;height:30px;border:0;border-radius:3px;background:var(--slab2);color:var(--bone);font-family:inherit;font-size:12px;font-weight:700;box-shadow:0 2px 0 #000}
 .ic .bt button.on{background:var(--bone);color:#000}
 .invh{grid-column:1/-1;font-size:12px;color:var(--dim);padding:2px 2px 4px}
+#achView{flex:1;overflow:auto;padding:4px 10px 12px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;grid-auto-rows:max-content}
+.ach{background:#1c1612;border:1px solid #ffffff14;padding:8px 10px;color:#9a8c7c}.ach b{display:block;font-size:15px;color:#6a5e52}.ach small{font-size:11px}
+.ach.on{border-color:#ffc040;background:linear-gradient(160deg,#3a2a10,#1c1612);color:#f0e4d0}.ach.on b{color:#ffd860}
+#achHead{grid-column:1/-1;font-size:13px;color:#f0e4d0;padding:2px 2px 4px}
+#bTabs .tb{flex:1;min-width:0;padding-left:4px;padding-right:4px}
+#tit{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 140px);transform:translateX(-50%) scale(.6);background:linear-gradient(90deg,#5a3a08,#c08a20,#5a3a08);color:#fff;border:2px solid #ffe08a;padding:6px 16px;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;z-index:12;box-shadow:0 3px 0 #000;transition:opacity .3s,transform .3s cubic-bezier(.2,1.6,.4,1)}
 #permView{flex:1;overflow:auto;padding:4px 10px 12px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;grid-auto-rows:max-content}
 </style>
 <div id="base">
  <div id="bTop"><span class="t dg">拠点</span><div id="bRockL"><span id="bUnit">回収した岩</span><b id="bRock" class="dg">0</b></div><button id="backB">掘りに戻る ▶</button></div>
  <div id="bPanel">
   <div id="bGuide" style="display:none;margin:6px 10px 0;background:var(--bone);color:#000;font-size:13px;font-weight:700;padding:6px 10px;border-radius:3px;box-shadow:0 3px 0 #000"></div>
-  <div id="bTabs"><button class="tb on" data-t="tree">ツリー</button><button class="tb" data-t="inv">投げ物</button><button class="tb" data-t="p">転生</button></div>
+  <div id="bTabs"><button class="tb on" data-t="tree">ツリー</button><button class="tb" data-t="inv">投げ物</button><button class="tb" data-t="p">転生</button><button class="tb" data-t="ach">称号</button><button class="tb" data-t="star" style="display:none">星</button></div>
   <div id="legend" style="display:flex;gap:10px;padding:0 12px 4px;font-size:11px;font-weight:700"><span style="color:#ff8a3a">● 投擲</span><span style="color:#3ff0ff">● 掘進</span><span style="color:#7dff6a">● 回収</span><span style="color:#ff5ad0">● 技</span></div>
   <div id="treeWrap"><div id="tree"></div></div>
   <div id="permView"></div>
   <div id="invView"></div>
+  <div id="achView"></div>
   <div id="info"></div>
  </div>
 </div>
@@ -231,6 +238,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
   <li><b>コンボ・フィーバー</b>：命中を続けると「連」が伸びる（2.5秒以上あくと途切れる）。30連でフィーバー：数秒間、どの岩も一発で割れて砕ける数が3倍。続けるとまた30連で延長。</li>
   <li><b>晶洞</b>：たまに紫に光る岩がある。硬いけど、割ると中から結晶があふれて岩がどっさり入る。</li>
   <li><b>宝箱</b>：命中45回ごとに足元に宝箱が出る。開けると宝物が当たる。宝物はレア度ごとに効果がちがう（ノーマル＝威力・岩の価値・脚力／レア＝投げ物運・技ゲージ・フィーバー時間／エピック＝晶洞・宝箱・コンボ／レジェンド＝フィーバーの勢い・晶洞の中身・目利き／神話＝すべて×1.5・フィーバーの近さ・宝箱の中身+1）。重ねがけで効いて、<b>転生しても消えない</b>。拠点の「転生」タブの宝物帳で見られる。</li>
+  <li><b>深淵・星・称号</b>：宇宙の果ての先は「深淵」。終わりがなく、1層ごとに砕く数が少し減り、層もだんだん長くなる。深淵では「星屑」が手に入り、拠点の「星」タブの星のツリーで使える（転生しても消えない）。「称号」は条件を満たすと手に入り、1つごとに砕く力と岩の価値が×1.05。</li>
   <li><b>景</b>：砕いた数が10倍になるごとに30m先まで掘れる。<b>自分が歩いた距離</b>が次の景の場所（画面上の「あと◯m」）に届くと景（地層）が変わり、岩が硬くなる。脚力を上げると早く着く。硬い岩は何回か当てると割れる（強い投げ物ほど少ない回数）。拠点にいる間は景は進まない。</li>
   <li><b>自動</b>：波動・雪崩・拍動・雷・超新星は岩が貯まるだけ。雪崩は集めた岩が多いほど速く増える。</li>
   <li><b>転生</b>：「マントル」まで掘ると、拠点の「転生」でやり直して<b>核</b>をもらえる。核の強化は消えない。宇宙の果てに届くには転生が必要。</li>
@@ -253,9 +261,9 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 <div class="modal" id="offline"><div class="card"><h2 class="dg">おかえり</h2><p id="offTxt"></p><button class="btn" id="offClose">受けとる</button></div></div>
 <div class="modal" id="ending"><div class="card" style="text-align:center">
  <h2 class="dg" style="font-size:32px">宇宙の果て</h2>
- <p>1無量大数個の鉱石を、すべて砕ききった。</p>
+ <p>1無量大数個の鉱石を、すべて砕ききった。<br>でも、その先にまだ続きがある――深淵。<br><small>拠点に「称号」と「星」のタブが増えた。</small></p>
  <p id="endT" class="dg" style="font-size:20px;color:var(--lava)"></p>
- <button class="btn" id="endWatch">しばらく眺める</button>
+ <button class="btn" id="endWatch">深淵へ進む</button>
  <button class="btn sub" id="endAgain">はじめから</button>
 </div></div>
 
@@ -328,7 +336,7 @@ function feverLen(S){return FEVER_T*(1+0.1*tn(S,'fever'));}
 function feverMul(S){return 3+tn(S,'fmul');}
 function feverNeed(S){return Math.max(3,Math.round(30*Math.pow(0.8,tn(S,'fneed'))));}
 function comboGap(S){return 2.5+0.5*tn(S,'combo');}
-function boxEvery(S){return Math.max(1,Math.round(45/Math.pow(1.12,tn(S,'box'))));}
+function boxEvery(S){return Math.max(1,Math.round(45/Math.pow(1.12,tn(S,'box'))*Math.pow(0.85,sl(S,'sChest'))));}
 function geoP(S){return 1-Math.pow(1-0.025,1+0.4*tn(S,'geo'));}
 function geoBonus(S){return GEO_BONUS*(1+0.5*tn(S,'gval'));}
 const HARD=1.5;// 景が1つ深くなるごとに岩が1.5倍硬い（砕ける数が÷1.5）
@@ -405,25 +413,71 @@ function digTo(S){return MPD*Math.log10((S.C||0)+1);}// 掘れている深さ（
 function stageM(i){return MPD*STAGES[i].lg;}// その景が始まる距離（m）
 const GOALM=MPD*Math.log10(GOAL);
 function walkTo(S,w){S.walk=w;let s=S.stage;for(let i=s+1;i<STAGES.length;i++)if(w>=stageM(i)-1e-6)s=i;if(s>S.stage)S.stage=s;if(w>=GOALM-1e-6)S.done=true;}
+// ---- 深淵（宇宙の果ての先、終わりなし） ----
+function abyssStart(k){return GOALM+40*(k-1)+10*(k-1)*(k-2);}// 第k層が始まる距離（層はだんだん長くなる）
+function abyssL(S){const w=S.walk||0;if(w<GOALM)return 0;let k=1;while(abyssStart(k+1)<=w)k++;return k;}
+function abyssW(S){return Math.min(1,0.7+0.03*sl(S,'sAbyss'));}// 深淵の重さ：1層ごとに砕く数がこの倍率
+// ---- 星のツリー（星屑で買う・転生しても消えない） ----
+function sl(S,id){return (S.sl||{})[id]||0;}
+const STAR=[
+ {id:'sPow', pa:null,  x:0,y:-1.2,nm:'星の力',   base:3,  k:1.6,max:30,ef:l=>'砕く力 ×'+fmt(Math.pow(2,l)),d:'砕く力が1レベルごとに×2。転生しても消えない。'},
+ {id:'sVal', pa:'sPow',x:-1,y:-2,nm:'星の恵み', base:4,  k:1.6,max:30,ef:l=>'岩の価値 ×'+fmt(Math.pow(2,l)),d:'回収できる岩が1レベルごとに×2。'},
+ {id:'sAll', pa:'sPow',x:1,y:-2.2,nm:'超新星',  base:60, k:3,  max:6, ef:l=>'すべて ×'+fmt(Math.pow(10,l)),d:'砕く力と回収できる岩が1レベルごとに×10。'},
+ {id:'sTech',pa:null,  x:-1.2,y:0.2,nm:'星の技', base:4,  k:1.7,max:20,ef:l=>'技の威力 ×'+fmt(Math.pow(3,l)),d:'発破・雷・亀裂・落盤の威力が1レベルごとに×3。'},
+ {id:'sGauge',pa:'sTech',x:-2.2,y:-0.4,nm:'星の溜め',base:8,k:2.2,max:8,ef:l=>'発破に必要な命中 ×'+Math.pow(0.85,l).toFixed(2),d:'発破のゲージが早く溜まる。'},
+ {id:'sBH',  pa:'sTech',x:-2.2,y:1, nm:'黒穴',    base:40, k:2.5,max:10,ef:l=>l?'発破のあとに黒穴・威力×'+fmt(1+l):'新しい技を覚える',d:'発破のあと、その場所に黒穴が開いて周りの岩を吸い込んで砕く。'},
+ {id:'sWalk',pa:null,  x:1.2,y:0.2,nm:'星の脚',   base:3,  k:1.8,max:15,ef:l=>'歩く速さ ×'+fmt(Math.pow(1.5,l)),d:'歩く速さが1レベルごとに×1.5。深いところへ早く着く。'},
+ {id:'sStart',pa:'sWalk',x:2.2,y:-0.4,nm:'先行投資',base:6,k:2,max:10,ef:l=>l?'転生したとき岩 '+fmt(1e3*Math.pow(20,l))+' 個から':'転生したとき岩を持って始まる',d:'転生したとき、回収した岩を持った状態で始まる。'},
+ {id:'sWarp',pa:'sWalk',x:2.2,y:1, nm:'星の門',   base:30, k:1,  max:1, ef:l=>l?'最初から転送装置':'転送装置を最初から',d:'転生したとき、最初から転送装置（とリュック・トロッコ・高速レール）を持っている。'},
+ {id:'sChest',pa:'sWarp',x:3.2,y:1.6,nm:'星の宝箱',base:20,k:2,max:8,ef:l=>'宝箱の間隔 ×'+Math.pow(0.85,l).toFixed(2),d:'宝箱が出るまでの命中数が短くなる。'},
+ {id:'sAbyss',pa:null, x:0,y:1.3,nm:'深淵慣れ',  base:5,  k:1.9,max:10,ef:l=>'深淵の重さ ×'+abyssW({sl:{sAbyss:l}}).toFixed(2)+'/層',d:'深淵では1層ごとに砕く数が減る。その減り方がゆるくなる（10レベルで減らない）。'},
+ {id:'sDust',pa:'sAbyss',x:0,y:2.4,nm:'星屑集め', base:10, k:2.2,max:15,ef:l=>'星屑 ×'+fmt(Math.pow(1.5,l)),d:'手に入る星屑が1レベルごとに×1.5。'}];
+for(const u of STAR)u.star=true;
+function starAvail(S,u){return !u.pa||sl(S,u.pa)>0;}
+function buyStar(S,u){const l=sl(S,u.id);if(l>=u.max||!starAvail(S,u))return false;const c=upCost(u,l);if((S.dust||0)<c)return false;S.dust-=c;S.sl=S.sl||{};S.sl[u.id]=l+1;return true;}
+function dustMul(S){return Math.pow(1.5,sl(S,'sDust'));}
+// ---- 称号（取るたびに砕く力と岩の価値 ×1.05、ずっと続く） ----
+const TITLES=[
+ {id:'hit',nm:'初投げ',d:'岩に1回当てる',c:S=>(S.cnt.hit||0)>=1},
+ {id:'hit1k',nm:'千投げ',d:'岩に1000回当てる',c:S=>(S.cnt.hit||0)>=1000},
+ {id:'hit10k',nm:'万投げ',d:'岩に10000回当てる',c:S=>(S.cnt.hit||0)>=10000},
+ {id:'met',nm:'発破師',d:'発破を10回使う',c:S=>(S.cnt.met||0)>=10},
+ {id:'c100',nm:'百連',d:'100連コンボ',c:S=>(S.cnt.cmb||0)>=100},
+ {id:'c500',nm:'五百連',d:'500連コンボ',c:S=>(S.cnt.cmb||0)>=500},
+ {id:'fev',nm:'祭り好き',d:'フィーバーに20回入る',c:S=>(S.cnt.fev||0)>=20},
+ {id:'geo',nm:'晶洞ハンター',d:'晶洞を10個割る',c:S=>(S.cnt.geo||0)>=10},
+ {id:'box',nm:'宝箱あさり',d:'宝箱を30個開ける',c:S=>(S.cnt.box||0)>=30},
+ {id:'myth',nm:'神話に触れる',d:'神話の宝物を手に入れる',c:S=>(S.cnt.myth||0)>=1},
+ {id:'mitem',nm:'伝説の手',d:'神話の投げ物を拾う',c:S=>(S.cnt.mitem||0)>=1},
+ {id:'bare',nm:'素手の達人',d:'投げ物なし（素手の小石）で「鉱脈」に着く',c:S=>!!S.cnt.bare},
+ {id:'space',nm:'突き抜けた',d:'「小惑星帯」に着く',c:S=>S.stage>=4||!!S.cleared},
+ {id:'clear',nm:'宇宙の果て',d:'宇宙の果てに着く',c:S=>!!S.cleared},
+ {id:'rb5',nm:'転生五度',d:'5回転生する',c:S=>S.rb>=5},
+ {id:'rb20',nm:'転生二十度',d:'20回転生する',c:S=>S.rb>=20},
+ {id:'walk',nm:'健脚',d:'合計10000m歩く',c:S=>(S.cnt.walk||0)>=10000},
+ {id:'ab1',nm:'深淵へ',d:'深淵 第1層に着く',c:S=>(S.abMax||0)>=1},
+ {id:'ab10',nm:'深淵の底へ',d:'深淵 第10層に着く',c:S=>(S.abMax||0)>=10},
+ {id:'ab25',nm:'底なし',d:'深淵 第25層に着く',c:S=>(S.abMax||0)>=25}];
+function titleN(S){return Object.keys(S.ach||{}).length;}
+function checkTitles(S){S.cnt=S.cnt||{};S.ach=S.ach||{};const got=[];for(const t of TITLES)if(!S.ach[t.id]&&t.c(S)){S.ach[t.id]=1;got.push(t);}return got;}
 function stageOf(C){let s=0;for(let i=0;i<STAGES.length;i++)if(C>=Math.pow(10,STAGES[i].lg))s=i;return s;}
-function newState(){return {inv:[],eq:-1,tot:0,C:0,sh:0,lv:{},pl:{},core:0,rb:0,stage:0,t:0,tt:0,best:0,sp:0,novaT:0,beatT:0,done:false};}
+function newState(){return {cnt:{},ach:{},sl:{},dust:0,abMax:0,walk:0,inv:[],eq:-1,tot:0,C:0,sh:0,lv:{},pl:{},core:0,rb:0,stage:0,t:0,tt:0,best:0,sp:0,novaT:0,beatT:0,done:false};}
 function params(S){
   const it0=equipped(S);const k=Math.min(1,chainK(lv(S,'chain'))+((it0&&it0.aff.chain)||0)/100),cap=chainCap(lv(S,'cap'));
   const M=k>=1?cap:(1-Math.pow(k,cap))/(1-k);
   const chainLen=k>=1?cap:Math.min(cap,Math.max(1,Math.ceil(Math.log(0.05)/Math.log(k))));
   const G=Math.pow(1+Math.log10(Math.max(1,S.C)),0.4*lv(S,'grav'));
   const mul=G*Math.pow(SM/HARD,S.stage)*Math.pow(2,pv(S,'pow'));
-  const it=equipped(S),ia=it?it.aff:{};const ALL=Math.pow(1.5,tn(S,'all'));const tap=Math.pow(ET,lv(S,'tap'))*M*mul*itemMul(it)*(1+0.1*tn(S,'pow'))*ALL*(S.fever>0?feverMul(S):1);const tech=Math.pow(1.6,pv(S,'tech'));
-  return {aval:avalR(lv(S,'aval'))*(1+0.3*pv(S,'snow')),tap,auto:autoBase(lv(S,'auto'))*mul,val:Math.pow(EV,lv(S,'val'))*Math.pow(2,pv(S,'shv'))*Math.pow(1.3,lv(S,'cart'))*(1+(ia.haul||0)/100)*(1+0.1*tn(S,'val'))*ALL,gaugePlus:(ia.gauge||0)+0.25*tn(S,'gauge'),
+  const it=equipped(S),ia=it?it.aff:{};const ALL=Math.pow(1.5,tn(S,'all'));const TT=Math.pow(1.05,titleN(S));const SA=Math.pow(10,sl(S,'sAll'));const ab=abyssL(S);const tap=Math.pow(ET,lv(S,'tap'))*M*mul*itemMul(it)*(1+0.1*tn(S,'pow'))*ALL*TT*SA*Math.pow(2,sl(S,'sPow'))*Math.pow(abyssW(S),ab)*(S.fever>0?feverMul(S):1);const tech=Math.pow(1.6,pv(S,'tech'))*Math.pow(3,sl(S,'sTech'));
+  return {aval:avalR(lv(S,'aval'))*(1+0.3*pv(S,'snow')),tap,auto:autoBase(lv(S,'auto'))*mul,val:Math.pow(EV,lv(S,'val'))*Math.pow(2,pv(S,'shv'))*Math.pow(1.3,lv(S,'cart'))*(1+(ia.haul||0)/100)*(1+0.1*tn(S,'val'))*ALL*TT*SA*Math.pow(2,sl(S,'sVal')),gaugePlus:(ia.gauge||0)+0.25*tn(S,'gauge'),
     chainLen,beat:0.5*lv(S,'beat'),nova:lv(S,'nova')?12-1.5*lv(S,'nova'):Infinity,novaMul:20*lv(S,'nova'),mul,
-    spNeed:lv(S,'meteor')?spNeed(lv(S,'meteor'),pv(S,'gauge')):Infinity, meteor:tap*meteorMul(lv(S,'meteor'))*tech,tech,
+    spNeed:lv(S,'meteor')?Math.max(3,Math.round(spNeed(lv(S,'meteor'),pv(S,'gauge'))*Math.pow(0.85,sl(S,'sGauge')))):Infinity, meteor:tap*meteorMul(lv(S,'meteor'))*tech,tech,
     thunder:lv(S,'thunder')?thunderInt(lv(S,'thunder')):Infinity, thunderPow:tap*8*(1+0.5*lv(S,'thunder'))*tech,
     rift:lv(S,'rift')?riftNeed(lv(S,'rift')):Infinity, riftPow:tap*6*(1+0.5*lv(S,'rift'))*tech,
     rain:lv(S,'rain')?rainN(lv(S,'rain')):0, rainPow:tap*4*(1+0.4*lv(S,'rain'))*tech,
     scar:10+4*pv(S,'scar')};
 }
 function addBreak(S,n,P){
-  n=Math.min(n,GOAL-S.C);
   if(n<=0)return 0;
   S.C+=n;S.pend=(S.pend||0)+n*P.val;S.tot=(S.tot||0)+n*P.val;if(S.C>S.best)S.best=S.C;
   return n;
@@ -445,8 +499,8 @@ const RB_MIN=1e5;
 function coreGain(S){if(S.C<RB_MIN)return 0;return Math.floor(Math.pow(Math.log10(S.C)-4,1.6));}
 function rebirth(S){
   const g=coreGain(S);if(g<=0)return 0;
-  S.core+=g;S.rb++;S.C=0;S.walk=0;S.sh=0;S.pend=0;S.bag=0;S.tr=[];S.tot=0;
-  {const eqIt=equipped(S);const keepN=pv(S,'vault');const kept=(S.inv||[]).filter(x=>x.keep).slice(0,keepN);S.inv=kept;S.eq=eqIt?kept.indexOf(eqIt):-1;if(S.eq<0&&kept.length)S.eq=0;}S.stage=0;S.sp=0;S.novaT=0;S.beatT=0;S.t=0;S.lv={};S.fever=0;// 宝物（S.buf）は転生しても消えない
+  S.core+=g;S.rb++;S.C=0;S.walk=0;S.done=false;S.sh=0;S.pend=0;S.bag=0;S.tr=[];S.tot=0;
+  {const eqIt=equipped(S);const keepN=pv(S,'vault');const kept=(S.inv||[]).filter(x=>x.keep).slice(0,keepN);S.inv=kept;S.eq=eqIt?kept.indexOf(eqIt):-1;if(S.eq<0&&kept.length)S.eq=0;}S.stage=0;S.sp=0;S.novaT=0;S.beatT=0;S.t=0;S.lv={};S.fever=0;if(sl(S,'sStart'))S.sh=1e3*Math.pow(20,sl(S,'sStart'));if(sl(S,'sWarp')){S.lv.pack=1;S.lv.cart=1;S.lv.cartSpd=1;S.lv.warp=1;}// 宝物（S.buf）は転生しても消えない
   const h=pv(S,'head');if(h){S.lv.tap=3*h;S.lv.auto=3*h;S.lv.meteor=1;}
   return g;
 }
@@ -457,7 +511,7 @@ const $=id=>document.getElementById(id);
 let S=newState(),opt={sound:true,vib:true,lite:false,nums:false,tech:true},seen=false,guide=0,seenUp={};
 try{const d=JSON.parse(localStorage.getItem('saisho-v7')||'null');if(d&&d.opt)opt=Object.assign(opt,d.opt);}catch(e){}
 const LITE=opt.lite;
-const ICON={spill:'拾',quick:'近',cartCap:'荷',cartSpd:'軌',cartVal:'選',relay:'継',warp:'転',walk:'脚',vault:'宝',luck:'眼',pack:'袋',throwN:'連',weapon:'得',cart:'車',meteor:'破',thunder:'雷',rift:'裂',rain:'落',pow:'核',shv:'眼',tech:'冴',snow:'崩',head:'先',gauge:'溜',scar:'跡',tap:'打',auto:'波',val:'純',chain:'響',cap:'余',aval:'崩',beat:'拍',grav:'重',nova:'星'};
+const ICON={spill:'拾',quick:'近',cartCap:'荷',cartSpd:'軌',cartVal:'選',relay:'継',warp:'転',sPow:'力',sVal:'恵',sAll:'超',sTech:'技',sGauge:'溜',sBH:'黒',sWalk:'翔',sStart:'資',sWarp:'門',sChest:'箱',sAbyss:'淵',sDust:'屑',walk:'脚',vault:'宝',luck:'眼',pack:'袋',throwN:'連',weapon:'得',cart:'車',meteor:'破',thunder:'雷',rift:'裂',rain:'落',pow:'核',shv:'眼',tech:'冴',snow:'崩',head:'先',gauge:'溜',scar:'跡',tap:'打',auto:'波',val:'純',chain:'響',cap:'余',aval:'崩',beat:'拍',grav:'重',nova:'星'};
 const KN=['〇','一','二','三','四','五','六','七','八','九','十'];const kn=n=>n<=10?KN[n]:String(n);
 
 // ================= 3D（一人称・トンネル） =================
@@ -506,6 +560,8 @@ const CRYC=[
 ];
 const BGC=['#07050a','#07050a','#140604','#1e0702','#02030a','#0a0402','#08040e','#02020a','#010108'];
 const SPACE=st=>st>=4;
+const ABR=['#1a1028','#241436','#120c20','#2a1840'],ABC=['#40fff0','#ff40d0','#a070ff','#ffffff','#70ff90'];
+function rockPal(st){return abyssL(S)?ABR:ROCKC[st];}function cryPal(st){return abyssL(S)?ABC:CRYC[st];}
 const RT=4.4,FACE=14,SPACING=1.3;
 const RINGS=LITE?30:48,PER=LITE?12:18,NF=LITE?40:72;
 const N=RINGS*PER+NF;
@@ -547,11 +603,11 @@ function placeChunk(c,init){
     const a=Math.random()*6.283,rr=Math.sqrt(Math.random())*(sp?RT*2.6:RT*1.08);c.x=Math.cos(a)*rr;c.y=Math.sin(a)*rr;const zf=faceZ;c.z=init?zf-Math.random()*(sp?7:2.6):zf-(sp?2:1.2)-Math.random()*(sp?5:1.5);
     c.s=sp?0.5+Math.random()*1.1:0.7+Math.random()*0.55;
   }
-  c.rx=Math.random()*6;c.ry=Math.random()*6;c.rz=Math.random()*6;c.col=pick(ROCKC[st]);c.ccol=pick(CRYC[st]);
+  c.rx=Math.random()*6;c.ry=Math.random()*6;c.rz=Math.random()*6;c.col=pick(rockPal(st));c.ccol=pick(cryPal(st));
   c.alive=true;c.dead=0;c.grow=init?1:0;c.crack=0;c.wob=0;c.wp=Math.random()*6;c.hp=c.mhp=rockHP();
   c.geo=c.kind==='f'&&!init&&Math.random()<geoP(S);if(c.geo){c.col='#e9a8ff';c.ccol='#ffffff';c.hp=c.mhp=Math.max(3,c.mhp*3);}
 }
-function rockHP(){return SPACE(Math.min(S.stage,8))?1:1+Math.floor(Math.min(S.stage,3)*0.7+Math.random()*Math.min(S.stage,3)*0.6);}
+function rockHP(){const ab=abyssL(S);if(ab)return 1+Math.floor(ab/2+Math.random()*(1+ab/3));return SPACE(Math.min(S.stage,8))?1:1+Math.floor(Math.min(S.stage,3)*0.7+Math.random()*Math.min(S.stage,3)*0.6);}
 function dmgOf(){if(S.fever>0)return 99;const it=equipped(S);return 1+(it?Math.floor(Math.log(it.pow)/Math.log(2.2)+0.01)+(it.aff.hard||0):0);}
 function damage(c,d,power,ip){if(!c.alive)return;c.hp-=d;if(c.hp>0){c.wob=Math.max(c.wob,0.45);cpos(c,cp);for(let k=0;k<2;k++)spawnShard(cp.x,cp.y,cp.z,(Math.random()-0.5)*4,3+Math.random()*3,(Math.random()-0.5)*4+2,Math.max(0.08,c.s*0.15),c.col);return;}shatter(c,power,ip);}
 for(let i=0;i<N;i++){const c={i,kind:i<RINGS*PER?'w':'f',cry:-1};O.push(c);}
@@ -737,7 +793,7 @@ function hitAt(h,cx,cy){
   if(a.pierce&&h.d){for(let q=1;q<=a.pierce*2;q++){for(const c of nearest(tv.copy(h.p).addScaledVector(h.d,q*1.2),2,1.4,false,true))if(!hit.includes(c))hit.push(c);}}
   if(a.blast){for(const c of nearest(h.p,6,2.6,false,true))if(!hit.includes(c))hit.push(c);}
   if(a.bounce){for(let b=0;b<a.bounce;b++)setTimeout(()=>bounceShot(h.p),120+b*130);}
-  const dr=tryDrop(h.p);seenUp._hit=1;comboHit();boxHit();
+  const dr=tryDrop(h.p);seenUp._hit=1;comboHit();boxHit();cnt('hit');abyssDust(h.p);
   if(P.spNeed<Infinity)S.sp=Math.min(P.spNeed,S.sp+1+P.gaugePlus);// 技ゲージは命中したときだけ溜まる
 
   for(const c of hit)c.crack=1;
@@ -749,7 +805,7 @@ function hitAt(h,cx,cy){
 const loots=[];
 function bounceShot(p0){const c=pick(nearest(p0,6,4.5,false,true));if(!c)return;const tgt=cpos(c,new THREE.Vector3());const m=getProj(projKey());m.position.copy(p0);
   projs.push({m,w:projKey(),from:p0.clone(),tgt,t:0,dur:0.14,arc:0.5,main:false,h:{p:tgt,ok:true},spin:new THREE.Vector3(9,7,5)});}
-function tryDrop(p){if(Math.random()>=dropChance(S))return -1;const it=rollItem(S,Math.random);pillar(p,it.rar);
+function tryDrop(p){if(Math.random()>=dropChance(S))return -1;const it=rollItem(S,Math.random);if(it.rar>=4)cnt('mitem');pillar(p,it.rar);
   const g=new THREE.Group();const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:new THREE.Color(RAR[it.rar].col),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.scale.set(1.6,1.6,1);g.add(m);
   const core=new THREE.Mesh(new THREE.OctahedronGeometry(0.22,0),new THREE.MeshBasicMaterial({color:RAR[it.rar].col}));g.add(core);g.position.copy(p);scene.add(g);
   loots.push({g,it,from:p.clone(),t:0,dur:it.rar>=3?1.4:0.9});return it.rar;}
@@ -852,7 +908,7 @@ function pop(x,y,t){if(!opt.nums)return;const p=document.createElement('div');p.
   void p.offsetWidth;p.style.transform='translate(-50%,-220%)';p.style.opacity=0;setTimeout(()=>p.remove(),750);}
 
 // ---- 入力（タップ・スワイプで見回す・ピンチ） ----
-function walkSpeed(){return 1.3*Math.pow(1.25,lv(S,'walk'))*(1+0.05*tn(S,'walk'));}
+function walkSpeed(){return 1.3*Math.pow(1.25,lv(S,'walk'))*(1+0.05*tn(S,'walk'))*Math.pow(1.5,sl(S,'sWalk'));}
 let objT=0,stepAcc=0,lastLook=-99,snapF=false,yaw=0,pitch=0,yawV=0,pitchV=0,zoomMul=1,push=0,warpOff=0;
 let ptr=null;const pts=new Map();let pinch=null;
 function doInput(x,y){if(mode==='dig'&&chestTap(x,y))return;if(mode!=='dig'||blastObj||(pendingHit&&pendingHit.meteor)||projs.some(p=>p.charge))return;const need=params(S).spNeed;if(S.sp>=need&&opt.tech)blastAt(x,y);else tapAt(x,y);}
@@ -890,7 +946,7 @@ function blastImpact(){
   let hit=[];for(const c of O){if(!c.alive||c.kind!=='f')continue;cpos(c,cp2);const d=cp2.distanceTo(b.p);if(d<R)hit.push([d,c]);}
   hit.sort((a,b)=>a[0]-b[0]);hit=hit.slice(0,LITE?40:90).map(a=>a[1]);
   {const after=(a.multi||0)+(a.bounce||0);for(let q=0;q<after;q++)setTimeout(()=>{const p0=tv.copy(b.p).add(new THREE.Vector3((Math.random()-0.5)*6,(Math.random()-0.5)*5,0)).clone();for(const c of nearest(p0,10,3,false,true))shatter(c,2,p0);shock(p0,4,0xffa060,0.5);boom();shake=Math.max(shake,0.6);},380+q*220);}for(const c of hit)c.crack=1;
-  pendingHit={p:b.p,n:b.n,hit,n,P,sx:b.sx,sy:b.sy,meteor:true};hitstop=0.16;
+  pendingHit={p:b.p,n:b.n,hit,n,P,sx:b.sx,sy:b.sy,meteor:true};hitstop=0.16;cnt('met');if(sl(S,'sBH'))setTimeout(()=>blackHole(b.p.clone(),n),550);
   kick.addScaledVector(camera.getWorldDirection(tv),-0.6);thump(true);vib(90);flash(0.5);push+=2;
 }
 
@@ -963,7 +1019,7 @@ function jack(t,col){const j=$('jack');j.textContent=t;j.style.color=col;j.style
 function sweep(){if(!opt.sound||!AC)return;const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(900,t+0.7);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.08,t+0.3);g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+1);}
 // 晶洞
-function geodeBurst(p){const P=params(S);const n=addRock(S,P.tap*geoBonus(S),P);
+function geodeBurst(p){cnt('geo');const P=params(S);const n=addRock(S,P.tap*geoBonus(S),P);
   const cc=CRYC[Math.min(S.stage,8)];for(let k=0;k<(LITE?10:28);k++)spawnShard(p.x,p.y,p.z,(Math.random()-0.5)*10,5+Math.random()*9,(Math.random()-0.3)*10,0.18+Math.random()*0.25,Math.random()<0.3?'#ffffff':pick(cc));
   shock(p,3.2,0xd080ff,0.6);shock(p,1.6,0xffffff,0.3);flash(0.3);crack(1.2);thump(true);vib([20,30,40]);
   if(opt.sound&&AC){for(let i=0;i<5;i++)setTimeout(()=>ping(6+i*3,0.9),i*60);}
@@ -972,8 +1028,8 @@ function geodeBurst(p){const P=params(S);const n=addRock(S,P.tap*geoBonus(S),P);
 const geoGlow=[];for(let i=0;i<6;i++){const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xd070ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));g.visible=false;g.scale.set(3,3,1);scene.add(g);geoGlow.push(g);}
 // コンボ・フィーバー
 let combo=0,comboT=0,fvc=0;
-function comboHit(){combo++;comboT=0;
-  fvc++;if(fvc>=feverNeed(S)){fvc=0;const was=S.fever>0;S.fever=(S.fever>0?S.fever:0)+feverLen(S);if(!was){const f=$('fvT');f.style.transition='none';f.style.opacity=1;f.style.transform='scale(2)';void f.offsetWidth;f.style.transition='opacity .5s 1s, transform .3s cubic-bezier(.2,1.6,.4,1)';f.style.opacity=0;f.style.transform='scale(1)';
+function comboHit(){combo++;comboT=0;if(combo>(S.cnt.cmb||0))S.cnt.cmb=combo;
+  fvc++;if(fvc>=feverNeed(S)){fvc=0;const was=S.fever>0;S.fever=(S.fever>0?S.fever:0)+feverLen(S);if(!was){cnt('fev');const f=$('fvT');f.style.transition='none';f.style.opacity=1;f.style.transform='scale(2)';void f.offsetWidth;f.style.transition='opacity .5s 1s, transform .3s cubic-bezier(.2,1.6,.4,1)';f.style.opacity=0;f.style.transform='scale(1)';
     flash(0.5);boom();sweep();vib([30,30,60]);fovBoost=Math.max(fovBoost,20);}else jack('延長！','#ffe04a');seenUp._fever=1;}
   const cb=$('cbN');cb.textContent=combo;cb.style.transition='none';cb.style.transform='scale(1.35)';void cb.offsetWidth;cb.style.transition='transform .15s';cb.style.transform='scale(1)';
   if(combo>=5&&combo%10===0&&opt.sound&&AC)ping(Math.min(20,combo/10),0.5);}
@@ -1014,19 +1070,19 @@ function treIcon(k,r){const [c,d]=TCOL[r];const id='g'+k+Math.random().toString(
 function confetti(n){const cols=['#ff5ad0','#ffc040','#7dff6a','#5ab4ff','#c07aff','#fff'];for(let i=0;i<n;i++){const e=document.createElement('div');e.className='cf';e.style.left=(Math.random()*100)+'vw';e.style.background=pick(cols);
   const dx=(Math.random()-0.5)*120,du=1.4+Math.random()*1.2;e.style.transition=`transform ${du}s cubic-bezier(.3,.6,.6,1), opacity .4s ${du-0.3}s`;document.body.appendChild(e);void e.offsetWidth;
   e.style.transform=`translate(${dx}px,${innerHeight+40}px) rotate(${(Math.random()-0.5)*900}deg)`;e.style.opacity=0;setTimeout(()=>e.remove(),du*1000+200);}}
-function openChest(fb){chestOn=false;chest.visible=false;const p=chest.position.clone();p.y+=0.6;
+function openChest(fb){cnt('box');chestOn=false;chest.visible=false;const p=chest.position.clone();p.y+=0.6;
   for(let k=0;k<(LITE?8:22);k++)spawnShard(p.x,p.y,p.z,(Math.random()-0.5)*7,5+Math.random()*7,(Math.random()-0.5)*7,0.14,Math.random()<0.5?'#ffd040':'#ffffff');shock(p,2.4,0xffd040,0.5);crack(0.8);
   chestQ=1+tn(S,'twin');if(tn(S,'box')>=1&&!fb){quickReveal();return;}reveal(fb);}
 let chestQ=0;
 // 宝の鍵を持っていたら演出なしで、上に小さく出すだけ
 function quickReveal(){const tq=$('tq');let top=0;
-  for(let q=0;q<chestQ;q++){const b=rollBuf(Math.random);addBuf(S,b);top=Math.max(top,b.r);const col=RAR[b.r].col;
+  for(let q=0;q<chestQ;q++){const b=rollBuf(Math.random);addBuf(S,b);if(b.r>=4)cnt('myth');top=Math.max(top,b.r);const col=RAR[b.r].col;
     const el=document.createElement('div');el.style.borderColor=col;el.innerHTML=treIcon(b.k,b.r)+`<span><b class="dg" style="color:${col}">${b.nm}</b>×${tn(S,b.k)}<small>${b.ab} ${treEff(S,b.k)}</small></span>`;
     el.style.opacity=0;el.style.transform='scale(.6)';tq.appendChild(el);setTimeout(()=>{el.style.opacity=1;el.style.transform='scale(1)';},q*120+10);setTimeout(()=>{el.style.opacity=0;},2600+q*120);setTimeout(()=>el.remove(),3100+q*120);}
   chestQ=0;save();if(opt.sound&&AC){for(let j=0;j<=top+1;j++)setTimeout(()=>ping(6+j*3,0.8),j*70);}vib(10+top*15);
   if(top>=3){jack(top>=4?'神話級の宝物！':'レジェンド！',RAR[top].col);confetti(LITE?12:30);}
   if(top>=4){const rb=$('rainbow');rb.classList.remove('on');void rb.offsetWidth;rb.classList.add('on');}}
-function reveal(fb){chestQ--;const b=fb||rollBuf(Math.random);addBuf(S,b);save();
+function reveal(fb){chestQ--;const b=fb||rollBuf(Math.random);addBuf(S,b);if(b.r>=4)cnt('myth');save();
   const g=$('gacha'),nm=$('gName'),rr=$('gRar'),ok=$('gOk'),ic=$('gIcon'),ray=$('gRays'),card=$('gCard');g.classList.add('on');ok.style.visibility='hidden';$('gSum').textContent='';$('gHave').textContent='';rr.textContent='';
   card.className='';card.style.borderColor='';ray.className='';ray.style.opacity=0;nm.textContent='？？？';nm.style.color='#888';
   let i=0;ic.className='spin';
@@ -1061,13 +1117,33 @@ function updDopa(rdt){
     chest.visible=mode!=='base';}
   $('chest-hint').style.display=chestOn&&chestDrop<=0&&dig?'block':'none';
 }
-let lastStage=0;
+let lastStage=0,lastAb=0,titleT=0,titleNext=0;const titleQ=[];
+function cnt(k){S.cnt=S.cnt||{};S.cnt[k]=(S.cnt[k]||0)+1;}
+function titleToast(t){const e=$('tit');e.innerHTML='称号「'+t.nm+'」　<small>砕く力・岩の価値 ×1.05</small>';e.style.opacity=1;e.style.transform='translateX(-50%) scale(1)';
+  if(opt.sound&&AC){for(let j=0;j<4;j++)setTimeout(()=>ping(8+j*2,0.8),j*70);}vib([20,30,20]);clearTimeout(titleToast.t);titleToast.t=setTimeout(()=>{e.style.opacity=0;e.style.transform='translateX(-50%) scale(.6)';},1600);save();}
+function renderAch(){const n=titleN(S);let h=`<div id="achHead">称号 ${n} / ${TITLES.length}　→　砕く力・岩の価値 ×${fmt(Math.pow(1.05,n))}（ずっと続く）</div>`;
+  for(const t of TITLES){const on=S.ach&&S.ach[t.id];h+=`<div class="ach ${on?'on':''}"><b class="dg">${on?'★ ':''}${t.nm}</b><small>${t.d}</small></div>`;}$('achView').innerHTML=h;}
+function gainDust(n,p){n=Math.max(1,Math.round(n*dustMul(S)));S.dust=(S.dust||0)+n;if(p){const [x,y]=toScreen(p);const el=document.createElement('div');el.className='pop dg';el.style.color='#a0f0ff';el.textContent='星屑 +'+fmt(n);el.style.left=x+'px';el.style.top=(y-30)+'px';$('pops').appendChild(el);void el.offsetWidth;el.style.transform='translate(-50%,-200%)';el.style.opacity=0;setTimeout(()=>el.remove(),800);}}
+function abyssDust(p){const ab=abyssL(S);if(!ab)return;if(Math.random()<0.03)gainDust(1+Math.floor(ab/3),p);}
+function abyssUp(k){applyStage(false);const b=$('banner');$('bnB').textContent='深淵 第'+k+'層';$('bnS').textContent=k>(S.abMax||0)?'はじめて着いた　星屑 +'+fmt(Math.round(5*k*dustMul(S))):'砕く数が少し減る';
+  b.style.transition='none';b.style.opacity=1;b.style.transform='scale(1.4)';void b.offsetWidth;b.style.transition='opacity .8s 1.6s, transform .35s';b.style.opacity=0;b.style.transform='scale(1)';
+  flash(0.8);shake=1;sweep();vib([30,30,60]);for(let q=0;q<3;q++)shock(tv.set(0,0,faceZ+1),4+q*4,q%2?0x40fff0:0xff40d0,0.8);
+  if(k>(S.abMax||0)){for(let j=(S.abMax||0)+1;j<=k;j++)gainDust(5*j/dustMul(S)*dustMul(S),null);S.abMax=k;}save();}
+// 黒穴（星のツリー）：発破のあとに開いて、周りの岩を吸い込んで砕く
+const bhGeo=new THREE.SphereGeometry(1,20,14),bhMat=new THREE.MeshBasicMaterial({color:0x000000});
+function blackHole(p,n0){const g=new THREE.Group();const core=new THREE.Mesh(bhGeo,bhMat);g.add(core);
+  const ring=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xa060ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ring.scale.set(5,5,1);g.add(ring);
+  g.position.copy(p);g.scale.setScalar(0.01);scene.add(g);const P=params(S);const gain=addBreak(S,n0*0.5*(1+sl(S,'sBH')),P);
+  const pulled=nearest(p,LITE?20:45,8,false,true);let t=0;boom();
+  const id=setInterval(()=>{t+=0.05;const s=Math.min(1,t*3)*(t>1.4?Math.max(0,(1.7-t)/0.3):1);g.scale.setScalar(Math.max(0.01,s*1.1));ring.material.rotation+=0.3;
+    for(const c of pulled){if(!c.alive)continue;c.x+=(p.x-c.x)*0.12;c.y+=(p.y-c.y)*0.12;c.z+=(p.z-c.z)*0.12;c.wob=1;if(Math.hypot(c.x-p.x,c.y-p.y,c.z-p.z)<0.8)shatter(c,0.6,p);}
+    if(t>=1.7){clearInterval(id);for(const c of pulled)if(c.alive)shatter(c,1.5,p);scene.remove(g);ring.material.dispose();shock(p,6,0xa060ff,0.7);flash(0.4);const [x,y]=toScreen(p);pop(x,y,'黒穴 +'+fmt(gain));}},50);}
 function applyStage(relayout){
   const st=Math.min(S.stage,8),sp=SPACE(st);
   rockMat.userData.emi.value=ROCKE[st];cryMat.userData.emi.value=sp?0.35:0.3;shardMat.userData.emi.value=0.25;
-  scene.background.set(BGC[st]);scene.fog.color.set(BGC[st]);scene.fog.near=sp?30:12;scene.fog.far=sp?150:60;
+  const ab=abyssL(S);scene.background.set(ab?'#000000':BGC[st]);scene.fog.color.set(ab?'#05000a':BGC[st]);if(ab){rockMat.userData.emi.value=0.25;}scene.fog.near=sp?30:12;scene.fog.far=sp?150:60;
   stars.material.opacity=sp?0.9:0;shell.visible=backdrop.visible=!sp;shellMat.color.set(ROCKC[st][0]).multiplyScalar(1.6);backdrop.material.color.copy(shellMat.color);lamp.distance=sp?60:34;hemi.intensity=sp?0.7:0.4;
-  for(const c of O){if(relayout)placeChunk(c,true);else{c.col=pick(ROCKC[st]);c.ccol=pick(CRYC[st]);}}
+  for(const c of O){if(relayout)placeChunk(c,true);else{c.col=pick(rockPal(st));c.ccol=pick(cryPal(st));}}
 }
 function stageUp(){
   const st=STAGES[S.stage];const thru=S.stage===4;
@@ -1083,30 +1159,34 @@ function stageUp(){
 let btab='tree',rbArm=false,rbLast=-1,sel='tap';const UNIT=100,TS=8;
 function showTip(t){const tp=$('tip');tp.innerHTML=t;tp.style.display='block';clearTimeout(showTip.h);showTip.h=setTimeout(()=>tp.style.display='none',2800);}
 const BRC={tap:'#ff8a3a',walk:'#3ff0ff',auto:'#3ff0ff',pack:'#7dff6a',meteor:'#ff5ad0'};
-function branchCol(u){let x=u;while(x.pa)x=UPG.find(q=>q.id===x.pa);return BRC[x.id]||'#ffffff';}
-function nodeState(u){const l=lv(S,u.id);if(l>=u.max)return 'max';if(!avail(S,u))return 'lock';return S.sh>=upCost(u,l)?'ok':'';}
+function NLIST(){return btab==='star'?STAR:UPG;}
+function nlv(u){return u.star?sl(S,u.id):lv(S,u.id);}
+function nav(u){return u.star?starAvail(S,u):avail(S,u);}
+function nmon(u){return u.star?(S.dust||0):S.sh;}
+function branchCol(u){if(u.star){let x=u;while(x.pa)x=STAR.find(q=>q.id===x.pa);return {sPow:'#ffd860',sTech:'#ff6ad0',sWalk:'#6ae0ff',sAbyss:'#b08aff'}[x.id]||'#fff';}let x=u;while(x.pa)x=UPG.find(q=>q.id===x.pa);return BRC[x.id]||'#ffffff';}
+function nodeState(u){const l=nlv(u);if(l>=u.max)return 'max';if(!nav(u))return 'lock';return nmon(u)>=upCost(u,l)?'ok':'';}
 function renderTree(){
   const sz=UNIT*TS,cx=sz/2,cy=sz/2;let svg=`<svg width="${sz}" height="${sz}">`;let h='';
-  for(const u of UPG){const x=cx+u.x*UNIT,y=cy+u.y*UNIT;const p=u.pa?UPG.find(q=>q.id===u.pa):null;const px=p?cx+p.x*UNIT:cx,py=p?cy+p.y*UNIT:cy;
-    const on=lv(S,u.id)>0,bc=branchCol(u);svg+=`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="${on?bc:'#ffffff22'}" stroke-opacity="${on?0.9:1}" stroke-width="${on?5:3}" stroke-linecap="round"/>`;}
+  const NS=NLIST();for(const u of NS){const x=cx+u.x*UNIT,y=cy+u.y*UNIT;const p=u.pa?NS.find(q=>q.id===u.pa):null;const px=p?cx+p.x*UNIT:cx,py=p?cy+p.y*UNIT:cy;
+    const on=nlv(u)>0,bc=branchCol(u);svg+=`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="${on?bc:'#ffffff22'}" stroke-opacity="${on?0.9:1}" stroke-width="${on?5:3}" stroke-linecap="round"/>`;}
   svg+='</svg>';
-  h+=`<div class="nd root" style="left:${cx}px;top:${cy}px"><span class="k dg">拠</span></div>`;
-  for(const u of UPG){const x=cx+u.x*UNIT,y=cy+u.y*UNIT,st=nodeState(u),l=lv(S,u.id);const vis=!u.pa||lv(S,u.pa)>0;
+  h+=`<div class="nd root" style="left:${cx}px;top:${cy}px"><span class="k dg">${btab==='star'?'星':'拠'}</span></div>`;
+  for(const u of NS){const x=cx+u.x*UNIT,y=cy+u.y*UNIT,st=nodeState(u),l=nlv(u);const vis=u.star||!u.pa||lv(S,u.pa)>0;
     h+=`<div role="button" class="nd ${st} ${sel===u.id?'sel':''}" data-u="${u.id}" style="left:${x}px;top:${y}px;--bc:${branchCol(u)}"><span class="k dg">${vis?ICON[u.id]:'？'}</span><span class="n">${vis?u.nm:'？？'}</span><span class="l">${vis?(l>=u.max?'極':'Lv'+l):''}</span></div>`;}
   $('tree').style.width=$('tree').style.height=sz+'px';$('tree').innerHTML=svg+h;renderInfo();
 }
 function renderInfo(){
-  const u=UPG.find(q=>q.id===sel);if(!u){$('info').innerHTML='';return;}const l=lv(S,u.id),c=upCost(u,l),mx=l>=u.max,vis=!u.pa||lv(S,u.pa)>0;
+  const u=NLIST().find(q=>q.id===sel);if(!u){$('info').innerHTML=btab==='star'?'<p style="padding:8px 12px;font-size:12px;color:#cdbca4">星屑は深淵で手に入る（新しい層に着いたとき・深淵の岩に当てたとき）。星のツリーは転生しても消えない。</p>':'';return;}const l=nlv(u),c=upCost(u,l),mx=l>=u.max,vis=u.star||!u.pa||lv(S,u.pa)>0;
   if(!vis){$('info').innerHTML=`<div class="h"><b class="dg">？？</b></div><p>手前の強化を買うと見えるようになる。</p>`;return;}
-  const why=!avail(S,u)?(S.stage<u.st?'「'+STAGES[u.st].nm+'」まで掘ると開く':'手前の強化を買うと開く'):'';
+  const why=u.star?(nav(u)?'':'手前の強化を買うと開く'):!avail(S,u)?(S.stage<u.st?'「'+STAGES[u.st].nm+'」まで掘ると開く':'手前の強化を買うと開く'):'';
   $('info').innerHTML=`<div class="h"><b class="dg">${u.nm}</b><span class="e">Lv${l}　${u.ef(l)}</span></div><p>${u.d}<br><span style="color:var(--dim);font-size:11px">もう一度タップしても強化できる</span>${why?'<br><span style="color:var(--pink)">'+why+'</span>':''}</p>
-   <div class="bb"><button id="buy1" ${mx||why||S.sh<c?'disabled':''}>${mx?'極めた':'岩 '+fmt(c)+' で強化'}</button><button id="buyM" ${mx||why||S.sh<c?'disabled':''}>買えるだけ</button></div>`;
+   <div class="bb"><button id="buy1" ${mx||why||nmon(u)<c?'disabled':''}>${mx?'極めた':(u.star?'星屑 ':'岩 ')+fmt(c)+' で強化'}</button><button id="buyM" ${mx||why||nmon(u)<c?'disabled':''}>買えるだけ</button></div>`;
   $('buy1').onclick=()=>doBuy(u,1);$('buyM').onclick=()=>doBuy(u,9999);
 }
-function doBuy(u,times){audio();let ok=false;for(let k=0;k<times;k++){if(buy(S,u))ok=true;else break;}
+function doBuy(u,times){audio();let ok=false;for(let k=0;k<times;k++){if(u.star?buyStar(S,u):buy(S,u))ok=true;else break;}
   if(ok){thump(false);ping(4,0.6);vib(8);if(guide<=2)guide=3;seenUp[u.id]=1;seenUp._buy=1;dumpPile();save();}renderTree();updBaseHud();}
 function dumpPile(){for(let i=0;i<6;i++){const d=pileD[(Math.random()*NP)|0];spawnShard(BASE.x+d.x,d.y+0.5,BASE.z+d.z,(Math.random()-0.5)*4,5+Math.random()*4,(Math.random()-0.5)*4,0.3,pick(CRYC[0]));}}
-$('tree').addEventListener('click',e=>{const n=e.target.closest('.nd[data-u]');if(!n)return;audio();if(sel===n.dataset.u){const u=UPG.find(q=>q.id===sel);const l=lv(S,u.id);if(l<u.max&&avail(S,u)&&S.sh>=upCost(u,l))doBuy(u,1);else{ping(0,0.3);vib(5);}return;}sel=n.dataset.u;ping(2,0.4);renderTree();});
+$('tree').addEventListener('click',e=>{const n=e.target.closest('.nd[data-u]');if(!n)return;audio();if(sel===n.dataset.u){const u=NLIST().find(q=>q.id===sel);const l=nlv(u);if(l<u.max&&nav(u)&&nmon(u)>=upCost(u,l))doBuy(u,1);else{ping(0,0.3);vib(5);}return;}sel=n.dataset.u;ping(2,0.4);renderTree();});
 function renderPerm(){
   const g=coreGain(S);let h=`<div role="button" class="tl wide rb ${g>0?'ok':''}" id="rbB"><span><span class="nm dg">${rbArm?'もう一度押すと転生':'拠点を深くに移す（転生）'}</span><br><span class="lv">${g>0?'砕いた数・回収した岩・ツリーの強化・投げ物（★以外）が0に戻る。核 <b style="color:var(--pink)">+'+g+'</b>':'「マントル」（10万個）まで掘ると転生できる'}</span></span><span class="cs dg" style="font-size:22px;color:var(--pink)">${g>0?'+'+g:''}</span></div>`;
   for(const u of PERM){const l=pv(S,u.id),mx=l>=u.max,c=u.cost(l);
@@ -1119,7 +1199,8 @@ $('permView').addEventListener('click',e=>{audio();
   if(e.target.closest('#rbB')){if(coreGain(S)<=0)return;if(!rbArm){rbArm=true;renderPerm();return;}doRebirth();return;}
   const r=e.target.closest('.tl[data-p]');if(!r)return;const u=PERM.find(x=>x.id===r.dataset.p);if(buyPerm(S,u)){thump(false);ping(4,0.6);save();}renderPerm();updBaseHud();});
 document.querySelectorAll('#bTabs .tb').forEach(b=>b.onclick=()=>{btab=b.dataset.t;rbArm=false;document.querySelectorAll('#bTabs .tb').forEach(x=>x.classList.toggle('on',x===b));
-  $('treeWrap').style.display=btab==='tree'?'':'none';$('legend').style.display=btab==='tree'?'flex':'none';$('info').style.display=btab==='tree'?'':'none';$('permView').style.display=btab==='p'?'grid':'none';$('invView').style.display=btab==='inv'?'grid':'none';
+  $('treeWrap').style.display=btab==='tree'?'':'none';$('legend').style.display=btab==='tree'?'flex':'none';$('info').style.display=btab==='tree'?'':'none';$('permView').style.display=btab==='p'?'grid':'none';$('invView').style.display=btab==='inv'?'grid':'none';$('achView').style.display=btab==='ach'?'grid':'none';
+  $('treeWrap').style.display=btab==='tree'||btab==='star'?'':'none';$('info').style.display=btab==='tree'||btab==='star'?'':'none';if(btab==='star'||btab==='tree'){sel=null;renderTree();}if(btab==='ach')renderAch();
   if(btab==='p'){seenUp._rb=1;renderPerm();}if(btab==='inv'){seenUp._inv=1;S.newIt=0;renderInv();}updBaseHud();});
 function affTxt(a){return Object.keys(a).map(k=>AFF[k].nm+' '+(['multi','pierce','bounce','hard','gauge'].includes(k)?'+'+a[k]+AFF[k].u:'+'+a[k]+'%')).join('　');}
 function renderInv(){
@@ -1148,7 +1229,7 @@ $('invView').addEventListener('click',e=>{if(e.target.id==='bulkDel'){audio();if
   else if(b.dataset.a==='keep'){if(it.keep)it.keep=false;else if(S.inv.filter(x=>x.keep).length<pv(S,'vault'))it.keep=true;else showTip('持ち越し枠がいっぱい。転生の「宝物庫」で枠が増える。');}
   else if(b.dataset.a==='del'){if(delArm!==i){delArm=i;b.textContent='本当？';return;}const eqIt=equipped(S);S.inv.splice(i,1);S.eq=eqIt&&eqIt!==it?S.inv.indexOf(eqIt):(S.inv.length?0:-1);delArm=-1;}
   save();renderInv();});
-function updBaseHud(){{let g='';if(!seenUp._buy)g='岩を降ろした！ 光っている強化を2回タップで強化しよう';else if((S.inv||[]).length&&!seenUp._equip)g='「投げ物」タブで、拾った投げ物を装備しよう';$('bGuide').style.display=g?'block':'none';$('bGuide').textContent=g;}document.querySelector('#bTabs .tb[data-t=inv]').classList.toggle('dot',!seenUp._inv&&(S.inv||[]).length>0);const tr=(S.tr||[]).length;$('bUnit').textContent=btab==='p'?'核':(tr?'運搬中'+tr+'台　':'')+'回収した岩';$('bRock').textContent=fmt(btab==='p'?S.core:S.sh);
+function updBaseHud(){{let g='';if(!seenUp._buy)g='岩を降ろした！ 光っている強化を2回タップで強化しよう';else if((S.inv||[]).length&&!seenUp._equip)g='「投げ物」タブで、拾った投げ物を装備しよう';$('bGuide').style.display=g?'block':'none';$('bGuide').textContent=g;}document.querySelector('#bTabs .tb[data-t=inv]').classList.toggle('dot',!seenUp._inv&&(S.inv||[]).length>0);const tr=(S.tr||[]).length;$('bUnit').textContent=btab==='p'?'核':btab==='star'?'星屑':(tr?'運搬中'+tr+'台　':'')+'回収した岩';$('bRock').textContent=fmt(btab==='p'?S.core:btab==='star'?(S.dust||0):S.sh);document.querySelector('#bTabs .tb[data-t=star]').style.display=S.cleared?'':'none';
   document.querySelector('#bTabs .tb[data-t=p]').classList.toggle('dot',!seenUp._rb&&coreGain(S)>0);}
 function goBase(){if(mode!=='dig')return;audio();combo=0;fvc=0;mode='out';modeT=0;saveZ=camZ;$('baseB').style.display='none';$('sp').style.display='none';$('guide').style.display='none';
   if(opt.sound&&AC){const t=AC.currentTime;noise(t,0.9,'bandpass',600,0.3);}}
@@ -1198,7 +1279,7 @@ $('pips').innerHTML=STAGES.slice(0,9).map(()=>'<i></i>').join('');
 function load(){
   try{const d=JSON.parse(localStorage.getItem('saisho-v7')||'null');
     if(d&&d.S){S=Object.assign(newState(),d.S);seen=!!d.seen;guide=d.guide||0;seenUp=d.seenUp||{};
-      fixTre(S);if(S.walk==null)S.walk=Math.max(stageM(S.stage),digTo(S)-3);const away=Math.min(2*3600,(Date.now()-(d.t||Date.now()))/1000);const P=params(S);
+      fixTre(S);S.cnt=S.cnt||{};S.ach=S.ach||{};S.sl=S.sl||{};if(S.done)S.cleared=true;if(S.walk==null)S.walk=Math.max(stageM(S.stage),digTo(S)-3);const away=Math.min(2*3600,(Date.now()-(d.t||Date.now()))/1000);const P=params(S);
       if(away>60&&P.auto>0&&!S.done){const n=addRock(S,P.auto*away*0.5,P);if(lv(S,'cart')){S.sh+=(S.pend||0);S.pend=0;}else S.pend=Math.min(S.pend||0,packCap(lv(S,'pack'))*P.val);for(const r of (S.tr||[]))S.sh+=r.amt;S.tr=[];$('offTxt').innerHTML='留守のあいだも岩が貯まっていた。<br><b class="dg" style="font-size:24px;color:var(--lava)">+'+fmt(n)+' 個</b>';$('offline').classList.add('on');}}
   }catch(e){}
 }
@@ -1230,7 +1311,7 @@ function frame(){
   const pv2=Math.min(push,dt*6);push-=pv2;
   // 掘れている深さ（砕いた数で決まる）まで正面が進み、自分が歩いた距離で景が進む
   let adv=0;if(dt>0&&mode==='dig'){const ahead=Math.max(0,digTo(S)-(S.walk||0));const des=camZ-STAND-ahead;if(faceZ>des){adv=Math.min(faceZ-des,dt*(2+(faceZ-des)*2.5));faceZ-=adv;}}
-  let walking=false;if(mode==='dig'&&dt>0){const gap=camZ-faceZ-STAND;if(gap>0.02){const st=Math.min(gap,walkSpeed()*dt);camZ-=st;walking=true;stepAcc+=st;walkTo(S,(S.walk||0)+st);if(stepAcc>1.1){stepAcc=0;if(opt.sound&&AC)noise(AC.currentTime,0.06,'lowpass',260,0.18);}}}
+  let walking=false;if(mode==='dig'&&dt>0){const gap=camZ-faceZ-STAND;if(gap>0.02){const st=Math.min(gap,walkSpeed()*dt);camZ-=st;walking=true;stepAcc+=st;walkTo(S,(S.walk||0)+st);S.cnt.walk=(S.cnt.walk||0)+st;if(stepAcc>1.1){stepAcc=0;if(opt.sound&&AC)noise(AC.currentTime,0.06,'lowpass',260,0.18);}}}
   const viewZ=camZ+warpOff;const zf=faceZ;let digBudget=LITE?4:10;
   speedNow+=((dt>0?adv/dt:0)-speedNow)*Math.min(1,rdt*3);fovBoost+=(Math.min(22,speedNow*0.9)-fovBoost)*Math.min(1,rdt*4);
   // 岩
@@ -1308,16 +1389,19 @@ function frame(){
   if(flashA>0){flashEl.style.opacity=flashA;flashA=Math.max(0,flashA-(rdt||0.016)*1.6);}else flashEl.style.opacity=0;
   updDopa(rdt);
   // 景
-  if(S.stage>lastStage){lastStage=S.stage;stageUp();}
-  if(S.done&&!ended){ended=true;flash(1);boom();setTimeout(()=>{$('endT').textContent='かかった時間 '+Math.floor(S.tt/60)+'分'+Math.floor(S.tt%60)+'秒（転生'+S.rb+'回）';$('ending').classList.add('on');},1400);save();}
+  if(S.stage>lastStage){lastStage=S.stage;stageUp();if(S.stage>=1&&!equipped(S)&&!S.cnt.bare){S.cnt.bare=1;}}
+  {const ab=abyssL(S);if(ab!==lastAb){if(ab>lastAb&&ab>0)abyssUp(ab);lastAb=ab;}}
+  titleT+=rdt;if(titleT>0.5){titleT=0;for(const t of checkTitles(S))titleQ.push(t);}if(titleQ.length&&performance.now()>titleNext){titleToast(titleQ.shift());titleNext=performance.now()+1800;}
+  if(S.done&&!ended&&!S.cleared){S.cleared=true;ended=true;flash(1);boom();setTimeout(()=>{$('endT').textContent='かかった時間 '+Math.floor(S.tt/60)+'分'+Math.floor(S.tt%60)+'秒（転生'+S.rb+'回）';$('ending').classList.add('on');},1400);save();}
   // HUD
   shown=S.C<shown?S.C:shown+(S.C-shown)*Math.min(1,(rdt||0.016)*10);
   $('count').innerHTML=fmt(shown)+'<span class="u">個</span>';
   rateNow=S.done?0:autoRate+P.beat*P.tap;
   $('rate').textContent='毎秒 '+fmt(rateNow)+' 個　深さ '+fmt(Math.floor(S.walk||0))+' m';
-  $('stg').textContent='第'+kn(S.stage+1)+'景 '+STAGES[S.stage].nm;
+  {const ab=abyssL(S);$('stg').textContent=ab?'深淵 第'+ab+'層':'第'+kn(S.stage+1)+'景 '+STAGES[S.stage].nm;}
   {const ob=$('obj');let o='';if(mode==='dig'&&!S.done){const hasC=lv(S,'cart')>0;const pf=hasC?(S.bag||0)/Math.max(1,packCap(lv(S,'pack'))*P.val):(S.pend||0)/Math.max(1,cartCap);
     if(pf>=0.999)o='▶ リュック満杯：拠点で降ろそう';else if(S.newIt)o='▶ 新しい投げ物：拠点で確認';else if(objT>0.5&&UPG.some(u=>nodeState(u)==='ok'))o='▶ 強化できる：拠点へ';
+    else if(S.cleared&&(S.walk||0)>=GOALM-1){const ab=abyssL(S);o='▶ 深淵 第'+(ab+1)+'層まで あと '+fmt(Math.max(1,Math.ceil(abyssStart(ab+1)-(S.walk||0))))+' m';}
     else if(S.stage+1<STAGES.length){const left=Math.max(1,Math.ceil(stageM(S.stage+1)-(S.walk||0)));o=(S.stage+1<STAGES.length-1?'▶ 次の景「'+STAGES[S.stage+1].nm+'」まで':'▶ 宇宙の果てまで')+' あと '+fmt(left)+' m';}}
    ob.textContent=o;ob.style.display=o?'':'none';}
   {const it=equipped(S);const ec=$('eqChip');ec.style.display=mode==='dig'?'':'none';ec.innerHTML=it?`装備 <span style="color:${RAR[it.rar].col}">${it.nm}</span>`:'装備 素手の小石';}
@@ -1326,7 +1410,7 @@ function frame(){
   {const need=P.spNeed;$('sp').style.display=need<Infinity&&mode==='dig'?'flex':'none';const full=S.sp>=need;$('sp').classList.toggle('full',full);$('spBar').firstChild.style.transform='scaleX('+Math.min(1,S.sp/need)+')';$('spN').textContent=!opt.tech?'技OFF':full?'次のタップで発破':S.sp+'/'+need;}
   objT+=rdt||0;gridT+=rdt||0.016;if(gridT>0.25){gridT=0;syncTech();
     if(mode==='dig'){$('baseB').classList.toggle('dot',UPG.some(u=>nodeState(u)==='ok')||(!seenUp._rb&&coreGain(S)>0));}
-    if(mode==='base'){updBaseHud();updPile();document.querySelectorAll('#tree .nd[data-u]').forEach(n=>{const u=UPG.find(q=>q.id===n.dataset.u);const st=nodeState(u);for(const k of ['ok','max','lock'])n.classList.toggle(k,st===k);});
+    if(mode==='base'){updBaseHud();updPile();document.querySelectorAll('#tree .nd[data-u]').forEach(n=>{const u=NLIST().find(q=>q.id===n.dataset.u);if(!u)return;const st=nodeState(u);for(const k of ['ok','max','lock'])n.classList.toggle(k,st===k);});
       const u=UPG.find(q=>q.id===sel);if(u&&$('buy1')){const l=lv(S,u.id);const dis=l>=u.max||!avail(S,u)||S.sh<upCost(u,l);$('buy1').disabled=dis;$('buyM').disabled=dis;}
       if(btab==='p'&&coreGain(S)!==rbLast){rbLast=coreGain(S);renderPerm();}}}
   let gt='';if(seen&&!S.done&&mode==='dig'){const bagF=lv(S,'cart')?(S.bag||0)/Math.max(1,packCap(lv(S,'pack'))*P.val):(S.pend||0)/Math.max(1,cartCap);
