@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 #gHave{font-size:13px;margin:6px 0 2px;color:#fff}#gHave b{font-size:16px}
 .cf{position:fixed;width:9px;height:14px;top:-20px;pointer-events:none;z-index:21}
 #treBox{grid-column:1/-1;background:#1c1612;border:1px solid #ffffff14;padding:10px;color:#f0e4d0;margin-top:4px}
-#treBook{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+#treBook{display:grid;grid-template-columns:repeat(3,1fr);max-width:240px;margin-left:auto;margin-right:auto;gap:6px;margin-top:6px}
 #treBook div{position:relative;aspect-ratio:1;background:#0006;border:1px solid #ffffff14;display:flex;align-items:center;justify-content:center}
 #treBook div svg{width:86%;height:86%}#treBook div.no svg{filter:brightness(0) opacity(.35)}
 #treBook div i{position:absolute;right:2px;bottom:0;font-style:normal;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
@@ -224,9 +224,9 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
   <li><b>強化</b>：拠点のツリーで。色で枝が分かれている（橙＝投擲・水色＝掘進・緑＝回収・桃＝技）。光っているのが今買える強化。</li>
   <li><b>投げ物</b>：命中するとたまに（だいたい20回に1回）投げ物が出る。深い層ほど強い種類。レア度が高いほど能力が多く、数値はランダム。拠点の「投げ物」で装備・♥（お気に入り）・★（転生で持ち越し）・捨てる。</li>
   <li><b>技</b>：ツリーの桃色の枝で解放。発破（命中でゲージが溜まると次の命中が大爆発・焦げ跡が残る）、雷（跡に吸い寄せられて×3）、亀裂（長い連鎖で跡と跡をつなぐ）、落盤（発破のあと追撃）。右下の「技 ON/OFF」で止められる。</li>
-  <li><b>コンボ・フィーバー</b>：命中を続けると「連」が伸びる（2.5秒以上あくと途切れる）。30連ごとにフィーバー：数秒間、どの岩も一発で割れて砕ける数が3倍。</li>
+  <li><b>コンボ・フィーバー</b>：命中を続けると「連」が伸びる（2.5秒以上あくと途切れる）。30連でフィーバー：数秒間、どの岩も一発で割れて砕ける数が3倍。続けるとまた30連で延長。</li>
   <li><b>晶洞</b>：たまに紫に光る岩がある。硬いけど、割ると中から結晶があふれて岩がどっさり入る。</li>
-  <li><b>宝箱</b>：命中45回ごとに足元に宝箱が出る。開けると宝物が当たる（威力・岩の価値・脚力・投げ物運・技ゲージ・フィーバー時間）。重ねがけで効いて、<b>転生しても消えない</b>。脚力・投げ物運・技ゲージ・フィーバー時間には上限がある。拠点の「転生」タブで合計が見られる。</li>
+  <li><b>宝箱</b>：命中45回ごとに足元に宝箱が出る。開けると宝物が当たる。宝物はレア度ごとに効果がちがう（ノーマル＝威力・岩の価値・脚力／レア＝投げ物運・技ゲージ・フィーバー時間／エピック＝晶洞・宝箱・コンボ／レジェンド＝フィーバーの勢い・晶洞の中身・目利き／神話＝すべて×1.5・フィーバーの近さ・宝箱の中身+1）。重ねがけで効いて、<b>転生しても消えない</b>。拠点の「転生」タブの宝物帳で見られる。</li>
   <li><b>景</b>：深く掘ると景（地層）が変わり、岩が硬くなる。硬い岩は何回か当てると割れる（強い投げ物ほど少ない回数）。拠点にいる間は景は進まない。</li>
   <li><b>自動</b>：波動・雪崩・拍動・雷・超新星は岩が貯まるだけ。雪崩は集めた岩が多いほど速く増える。</li>
   <li><b>転生</b>：「マントル」まで掘ると、拠点の「転生」でやり直して<b>核</b>をもらえる。核の強化は消えない。宇宙の果てに届くには転生が必要。</li>
@@ -277,33 +277,56 @@ const AFFD={pow:'砕ける数が増える',area:'当たる範囲が広い',multi
 const INV_MAX=12;
 function rollItem(S,rnd){
   const st=Math.min(S.stage,8);const bs=BASES[st];const b=bs[(rnd()*bs.length)|0];
-  const luck=0.4*pv(S,'luck');// レア度の出やすさは層に関係なく固定（目利きだけで上がる）
+  const luck=0.4*(pv(S,'luck')+tn(S,'luck'));// レア度の出やすさは層に関係なく固定（目利きだけで上がる）
   const W=[60,25,10,4,1].map((w,k)=>w*Math.pow(1+luck,k));let r=rnd()*W.reduce((a,b)=>a+b),rar=0;for(;rar<4;rar++){if(r<W[rar])break;r-=W[rar];}
   const keys=Object.keys(AFF);const aff={};for(let i=0;i<rar;i++){let k;do{k=keys[(rnd()*keys.length)|0];}while(aff[k]!==undefined);const [a,c]=AFF[k].r;aff[k]=Math.round(a+(c-a)*rnd());}
   return {id:Math.floor(rnd()*1e9),nm:b[0],sh:b[1],st,rar,pow:Math.round(Math.pow(2.2,st)*(0.8+0.4*rnd())*100)/100,aff,keep:false};}
 function itemMul(it){if(!it)return 1;const a=it.aff||{};return it.pow*(1+(a.pow||0)/100)*(1+0.5*(a.multi||0))*(1+0.15*(a.pierce||0))*(1+(a.blast||0)/100)*(1+0.2*(a.bounce||0))*(1+0.2*(a.hard||0))*(1+(a.area||0)/200);}
 function equipped(S){return S.inv&&S.eq>=0?S.inv[S.eq]||null:null;}
-function dropChance(S){return 0.05*(1+bv(S,'drop')/100);}// 自分の投げが正面の岩に当たるごとに5%（だいたい20回に1回）
+function dropChance(S){return 1-Math.pow(0.95,1+0.15*tn(S,'drop'));}// 自分の投げが正面の岩に当たるごとに5%（だいたい20回に1回）
 function addItem(S,it){S.inv=S.inv||[];if(S.inv.length<INV_MAX){S.inv.push(it);if(S.eq<0||S.eq===undefined)S.eq=S.inv.length-1;return 'add';}
   let wi=-1,wm=Infinity;S.inv.forEach((x,i)=>{if(i===S.eq||x.keep||x.fav)return;const m=itemMul(x);if(m<wm){wm=m;wi=i;}});
   if(wi>=0&&itemMul(it)>wm){S.inv[wi]=it;return 'swap';}return 'full';}
 // ---- ドパ要素 ----
-const FEVER_MUL=3,FEVER_NEED=30,FEVER_T=6,COMBO_GAP=2.5,BOX_EVERY=45,GEO_P=0.025,GEO_BONUS=25;
-// 宝箱から出る宝物：ステータス上昇。重ねがけOK、転生しても消えない
-// 1個あたりの数値。レア度が上がるほど大きく跳ねる（神話はノーマルの約20倍）
-const BUFS={pow:{nm:'威力',v:[8,15,30,60,150],u:'%'},val:{nm:'岩の価値',v:[8,15,30,60,150],u:'%'},walk:{nm:'脚力',v:[3,6,12,20,40],u:'%',cap:150},
- drop:{nm:'投げ物運',v:[4,8,15,30,60],u:'%',cap:200},gauge:{nm:'技ゲージ',v:[0.1,0.25,0.5,1,2],u:'',cap:3},fever:{nm:'フィーバー時間',v:[4,8,15,30,60],u:'%',cap:200}};
-function bv(S,k){const v=(S.buf||{})[k]||0,c=BUFS[k].cap;return c?Math.min(c,v):v;}// 上限つきで効く値
+const FEVER_T=6,GEO_BONUS=25;
+// 宝物：レア度ごとに効果そのものが違う。上限は付けず、確率ものは「何回も抽選する」形で自然に100%へ近づく
+const TRE=[
+ {k:'pow', r:0,nm:'鉄の鎚',  ab:'威力',        d:'砕く力 +10%（足し算）'},
+ {k:'val', r:0,nm:'古銭',    ab:'岩の価値',    d:'回収できる岩 +10%（足し算）'},
+ {k:'walk',r:0,nm:'わらじ',  ab:'脚力',        d:'歩く速さ +5%（足し算）'},
+ {k:'drop',r:1,nm:'招き猫',  ab:'投げ物運',    d:'投げ物の抽選が1個ごとに+0.15回ぶん増える'},
+ {k:'gauge',r:1,nm:'火薬玉', ab:'技ゲージ',    d:'命中1回で技ゲージ +0.25'},
+ {k:'fever',r:1,nm:'砂時計', ab:'フィーバー時間',d:'フィーバーが +10%長い'},
+ {k:'geo', r:2,nm:'紫水晶',  ab:'晶洞の出やすさ',d:'晶洞の抽選が1個ごとに+0.4回ぶん増える'},
+ {k:'box', r:2,nm:'宝の鍵',  ab:'宝箱の間隔',  d:'宝箱が出るまでの命中数が短くなる（÷1.12ずつ）'},
+ {k:'combo',r:2,nm:'結び紐', ab:'コンボの持ち',d:'コンボが途切れるまでの時間 +0.5秒'},
+ {k:'fmul',r:3,nm:'祭り太鼓',ab:'フィーバーの勢い',d:'フィーバー中の砕く数 +1倍'},
+ {k:'gval',r:3,nm:'晶洞の心',ab:'晶洞の中身',  d:'晶洞から出る岩 +50%'},
+ {k:'luck',r:3,nm:'天眼の鏡',ab:'投げ物の目利き',d:'高いレア度の投げ物が出やすい（目利き1レベルぶん）'},
+ {k:'all', r:4,nm:'星砕きの冠',ab:'すべて',    d:'砕く力と回収できる岩が ×1.5（かけ算）'},
+ {k:'fneed',r:4,nm:'雷の勾玉',ab:'フィーバーの近さ',d:'フィーバーに必要な連数 ×0.8'},
+ {k:'twin',r:4,nm:'打ち出の小槌',ab:'宝箱の中身',d:'宝箱から出る宝物 +1個'}];
+const TREK={};for(const t of TRE)TREK[t.k]=t;
 const BUF_W=[55,28,12,4,1];
-// 宝物の名前（能力×レア度）
-const TRE_NM={pow:['欠けた鎚','鉄の鎚','銀の鎚','金の鎚','星砕きの鎚'],val:['古銭','銅銭','銀貨','金の大判','竜の大判'],walk:['わらじ','革の足袋','疾風の下駄','金の脚絆','天翔ける草履'],
- drop:['小さな鈴','お守り','招き猫','打ち出の小槌','福の神の袋'],gauge:['火打石','火薬玉','雷の珠','竜の火種','太陽の心臓'],fever:['線香','砂時計','祭り太鼓','金の砂時計','永遠の灯']};
-function rollBuf(rnd){let w=rnd()*100,r=0;for(;r<4;r++){if(w<BUF_W[r])break;w-=BUF_W[r];}const ks=Object.keys(BUFS);const k=ks[(rnd()*ks.length)|0];return {k,r,v:BUFS[k].v[r],id:k+r,nm:TRE_NM[k][r]};}
-function calcBuf(S){const b=Object.assign({},S.buf0||{});for(const id in (S.tre||{})){const k=id.slice(0,-1),r=+id.slice(-1);b[k]=Math.round(((b[k]||0)+BUFS[k].v[r]*S.tre[id])*10)/10;}S.buf=b;}
-function fixTre(S){if(!S.tre){S.tre={};S.buf0=S.buf||{};}calcBuf(S);}
-function addBuf(S,b){S.tre=S.tre||{};S.tre[b.id]=(S.tre[b.id]||0)+1;calcBuf(S);}
-function bufTxt(k,v){const B=BUFS[k];return B.nm+' +'+v+B.u+(B.cap&&v>=B.cap?'（上限）':'');}
-function feverLen(S){return FEVER_T*(1+bv(S,'fever')/100);}
+function tn(S,k){return (S.tre||{})[k]||0;}
+function rollBuf(rnd){let w=rnd()*100,r=0;for(;r<4;r++){if(w<BUF_W[r])break;w-=BUF_W[r];}const c=TRE.filter(t=>t.r===r);return c[(rnd()*c.length)|0];}
+function addBuf(S,t){S.tre=S.tre||{};S.tre[t.k]=(S.tre[t.k]||0)+1;}
+// 旧版（能力+レア度の数字つき id）の宝物は、同じ能力の宝物に置き換える
+function fixTre(S){const t=S.tre||{},o={};for(const id in t){const k=/\d$/.test(id)?id.slice(0,-1):id;if(TREK[k])o[k]=(o[k]||0)+t[id];}S.tre=o;delete S.buf;delete S.buf0;}
+// いまの効果（持っている数 n から）
+function treEff(S,k){const n=tn(S,k);switch(k){
+ case 'pow':return '+'+10*n+'%';case 'val':return '+'+10*n+'%';case 'walk':return '+'+5*n+'%';
+ case 'drop':return Math.round(dropChance(S)*1000)/10+'%（命中ごと）';case 'gauge':return '+'+(0.25*n)+'/命中';case 'fever':return '+'+10*n+'%（'+feverLen(S).toFixed(1)+'秒）';
+ case 'geo':return Math.round(geoP(S)*1000)/10+'%';case 'box':return boxEvery(S)+'回ごと';case 'combo':return comboGap(S).toFixed(1)+'秒';
+ case 'fmul':return '×'+feverMul(S);case 'gval':return '×'+(1+0.5*n);case 'luck':return '+'+n+'レベルぶん';
+ case 'all':return '×'+(Math.round(Math.pow(1.5,n)*100)/100);case 'fneed':return feverNeed(S)+'連ごと';case 'twin':return (1+n)+'個ずつ';}}
+function feverLen(S){return FEVER_T*(1+0.1*tn(S,'fever'));}
+function feverMul(S){return 3+tn(S,'fmul');}
+function feverNeed(S){return Math.max(3,Math.round(30*Math.pow(0.8,tn(S,'fneed'))));}
+function comboGap(S){return 2.5+0.5*tn(S,'combo');}
+function boxEvery(S){return Math.max(1,Math.round(45/Math.pow(1.12,tn(S,'box'))));}
+function geoP(S){return 1-Math.pow(1-0.025,1+0.4*tn(S,'geo'));}
+function geoBonus(S){return GEO_BONUS*(1+0.5*tn(S,'gval'));}
 const HARD=1.5;// 景が1つ深くなるごとに岩が1.5倍硬い（砕ける数が÷1.5）
 const GOAL=1e68,ET=1.4,EA=1.4,EV=1.3,AR=0.001,SM=3;
 const STAGES=[
@@ -376,8 +399,8 @@ function params(S){
   const chainLen=k>=1?cap:Math.min(cap,Math.max(1,Math.ceil(Math.log(0.05)/Math.log(k))));
   const G=Math.pow(1+Math.log10(Math.max(1,S.C)),0.4*lv(S,'grav'));
   const mul=G*Math.pow(SM/HARD,S.stage)*Math.pow(2,pv(S,'pow'));
-  const it=equipped(S),ia=it?it.aff:{};const bf=S.buf||{};const tap=Math.pow(ET,lv(S,'tap'))*M*mul*itemMul(it)*(1+(bf.pow||0)/100)*(S.fever>0?FEVER_MUL:1);const tech=Math.pow(1.6,pv(S,'tech'));
-  return {aval:avalR(lv(S,'aval'))*(1+0.3*pv(S,'snow')),tap,auto:autoBase(lv(S,'auto'))*mul,val:Math.pow(EV,lv(S,'val'))*Math.pow(2,pv(S,'shv'))*Math.pow(1.3,lv(S,'cart'))*(1+(ia.haul||0)/100)*(1+(bf.val||0)/100),gaugePlus:(ia.gauge||0)+bv(S,'gauge'),
+  const it=equipped(S),ia=it?it.aff:{};const ALL=Math.pow(1.5,tn(S,'all'));const tap=Math.pow(ET,lv(S,'tap'))*M*mul*itemMul(it)*(1+0.1*tn(S,'pow'))*ALL*(S.fever>0?feverMul(S):1);const tech=Math.pow(1.6,pv(S,'tech'));
+  return {aval:avalR(lv(S,'aval'))*(1+0.3*pv(S,'snow')),tap,auto:autoBase(lv(S,'auto'))*mul,val:Math.pow(EV,lv(S,'val'))*Math.pow(2,pv(S,'shv'))*Math.pow(1.3,lv(S,'cart'))*(1+(ia.haul||0)/100)*(1+0.1*tn(S,'val'))*ALL,gaugePlus:(ia.gauge||0)+0.25*tn(S,'gauge'),
     chainLen,beat:0.5*lv(S,'beat'),nova:lv(S,'nova')?12-1.5*lv(S,'nova'):Infinity,novaMul:20*lv(S,'nova'),mul,
     spNeed:lv(S,'meteor')?spNeed(lv(S,'meteor'),pv(S,'gauge')):Infinity, meteor:tap*meteorMul(lv(S,'meteor'))*tech,
     thunder:lv(S,'thunder')?thunderInt(lv(S,'thunder')):Infinity, thunderPow:tap*8*(1+0.5*lv(S,'thunder'))*tech,
@@ -515,7 +538,7 @@ function placeChunk(c,init){
   }
   c.rx=Math.random()*6;c.ry=Math.random()*6;c.rz=Math.random()*6;c.col=pick(ROCKC[st]);c.ccol=pick(CRYC[st]);
   c.alive=true;c.dead=0;c.grow=init?1:0;c.crack=0;c.wob=0;c.wp=Math.random()*6;c.hp=c.mhp=rockHP();
-  c.geo=c.kind==='f'&&!init&&Math.random()<GEO_P;if(c.geo){c.col='#e9a8ff';c.ccol='#ffffff';c.hp=c.mhp=Math.max(3,c.mhp*3);}
+  c.geo=c.kind==='f'&&!init&&Math.random()<geoP(S);if(c.geo){c.col='#e9a8ff';c.ccol='#ffffff';c.hp=c.mhp=Math.max(3,c.mhp*3);}
 }
 function rockHP(){return SPACE(Math.min(S.stage,8))?1:1+Math.floor(Math.min(S.stage,3)*0.7+Math.random()*Math.min(S.stage,3)*0.6);}
 function dmgOf(){if(S.fever>0)return 99;const it=equipped(S);return 1+(it?Math.floor(Math.log(it.pow)/Math.log(2.2)+0.01)+(it.aff.hard||0):0);}
@@ -812,7 +835,7 @@ function pop(x,y,t){if(!opt.nums)return;const p=document.createElement('div');p.
   void p.offsetWidth;p.style.transform='translate(-50%,-220%)';p.style.opacity=0;setTimeout(()=>p.remove(),750);}
 
 // ---- 入力（タップ・スワイプで見回す・ピンチ） ----
-function walkSpeed(){return 1.3*Math.pow(1.25,lv(S,'walk'))*(1+bv(S,'walk')/100);}
+function walkSpeed(){return 1.3*Math.pow(1.25,lv(S,'walk'))*(1+0.05*tn(S,'walk'));}
 let objT=0,stepAcc=0,lastLook=-99,snapF=false,yaw=0,pitch=0,yawV=0,pitchV=0,zoomMul=1,push=0,warpOff=0;
 let ptr=null;const pts=new Map();let pinch=null;
 function doInput(x,y){if(mode==='dig'&&chestTap(x,y))return;if(mode!=='dig'||blastObj||(pendingHit&&pendingHit.meteor)||projs.some(p=>p.charge))return;const need=params(S).spNeed;if(S.sp>=need&&opt.tech)blastAt(x,y);else tapAt(x,y);}
@@ -909,7 +932,7 @@ function jack(t,col){const j=$('jack');j.textContent=t;j.style.color=col;j.style
 function sweep(){if(!opt.sound||!AC)return;const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(900,t+0.7);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.08,t+0.3);g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+1);}
 // 晶洞
-function geodeBurst(p){const P=params(S);const n=addRock(S,P.tap*GEO_BONUS,P);
+function geodeBurst(p){const P=params(S);const n=addRock(S,P.tap*geoBonus(S),P);
   const cc=CRYC[Math.min(S.stage,8)];for(let k=0;k<(LITE?10:28);k++)spawnShard(p.x,p.y,p.z,(Math.random()-0.5)*10,5+Math.random()*9,(Math.random()-0.3)*10,0.18+Math.random()*0.25,Math.random()<0.3?'#ffffff':pick(cc));
   shock(p,3.2,0xd080ff,0.6);shock(p,1.6,0xffffff,0.3);flash(0.3);crack(1.2);thump(true);vib([20,30,40]);
   if(opt.sound&&AC){for(let i=0;i<5;i++)setTimeout(()=>ping(6+i*3,0.9),i*60);}
@@ -917,9 +940,9 @@ function geodeBurst(p){const P=params(S);const n=addRock(S,P.tap*GEO_BONUS,P);
   seenUp._geo=1;}
 const geoGlow=[];for(let i=0;i<6;i++){const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xd070ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));g.visible=false;g.scale.set(3,3,1);scene.add(g);geoGlow.push(g);}
 // コンボ・フィーバー
-let combo=0,comboT=0;
+let combo=0,comboT=0,fvc=0;
 function comboHit(){combo++;comboT=0;
-  if(combo%FEVER_NEED===0){const was=S.fever>0;S.fever=(S.fever>0?S.fever:0)+feverLen(S);if(!was){const f=$('fvT');f.style.transition='none';f.style.opacity=1;f.style.transform='scale(2)';void f.offsetWidth;f.style.transition='opacity .5s 1s, transform .3s cubic-bezier(.2,1.6,.4,1)';f.style.opacity=0;f.style.transform='scale(1)';
+  fvc++;if(fvc>=feverNeed(S)){fvc=0;const was=S.fever>0;S.fever=(S.fever>0?S.fever:0)+feverLen(S);if(!was){const f=$('fvT');f.style.transition='none';f.style.opacity=1;f.style.transform='scale(2)';void f.offsetWidth;f.style.transition='opacity .5s 1s, transform .3s cubic-bezier(.2,1.6,.4,1)';f.style.opacity=0;f.style.transform='scale(1)';
     flash(0.5);boom();sweep();vib([30,30,60]);fovBoost=Math.max(fovBoost,20);}else jack('延長！','#ffe04a');seenUp._fever=1;}
   const cb=$('cbN');cb.textContent=combo;cb.style.transition='none';cb.style.transform='scale(1.35)';void cb.offsetWidth;cb.style.transition='transform .15s';cb.style.transform='scale(1)';
   if(combo>=5&&combo%10===0&&opt.sound&&AC)ping(Math.min(20,combo/10),0.5);}
@@ -929,7 +952,7 @@ const chest=new THREE.Group();{const wood=new THREE.MeshStandardMaterial({color:
   for(const x of [-0.45,0.45]){const s=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.12,0.84),gold);s.position.set(x,0.55,0);chest.add(s);}const lk=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.26,0.1),gold);lk.position.set(0,0.62,0.42);chest.add(lk);
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd040,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.set(4,4,1);gl.position.y=0.6;chest.add(gl);chest.userData.gl=gl;}
 chest.scale.setScalar(0.75);chest.visible=false;scene.add(chest);let chestOn=false,chestDrop=0;
-function boxHit(){S.boxN=(S.boxN||0)+1;if(S.boxN>=BOX_EVERY&&!chestOn){S.boxN=0;spawnChest();}}
+function boxHit(){S.boxN=(S.boxN||0)+1;if(S.boxN>=boxEvery(S)&&!chestOn){S.boxN=0;spawnChest();}}
 function spawnChest(){chestOn=true;chest.visible=true;chestDrop=1;chest.position.set(1.5,sp0()?-1.5:FLOORY+6,camZ-8);chest.rotation.y=-0.5;if(opt.sound&&AC){for(let i=0;i<3;i++)setTimeout(()=>ping(10+i*4,0.8),i*80);}seenUp._chest=1;}
 const chestRay=new THREE.Raycaster();
 function chestTap(x,y){if(!chestOn||chestDrop>0)return false;ndc.set(x/W*2-1,-(y/H)*2+1);chestRay.setFromCamera(ndc,camera);
@@ -937,49 +960,59 @@ function chestTap(x,y){if(!chestOn||chestDrop>0)return false;ndc.set(x/W*2-1,-(y
   openChest();return true;}
 // 宝物のアイコン（SVG）。形は能力ごと、色と飾りはレア度ごと
 const TCOL=[['#b8a890','#7a6a58'],['#7cc4ff','#2a6ab0'],['#d49aff','#7a3ab8'],['#ffd860','#b07a10'],['#ff8ae0','#a02a90']];
-function treIcon(k,r){const [c,d]=TCOL[r];const id='g'+k+r+Math.random().toString(36).slice(2,6);
-  const sh={pow:`<rect x="45" y="40" width="10" height="46" rx="3" fill="${d}"/><rect x="22" y="22" width="56" height="24" rx="5" fill="url(#${id})" stroke="${d}" stroke-width="3"/><rect x="28" y="27" width="12" height="5" rx="2" fill="#fff8"/>`,
-   val:`<circle cx="50" cy="52" r="30" fill="url(#${id})" stroke="${d}" stroke-width="4"/><rect x="42" y="44" width="16" height="16" fill="${d}"/><circle cx="50" cy="52" r="22" fill="none" stroke="#fff6" stroke-width="2"/>`,
-   walk:`<path d="M30 20h18v40l26 10q6 3 4 12H26q-3 0 -3-4z" fill="url(#${id})" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><path d="M30 60h20" stroke="#fff7" stroke-width="3"/><path d="M80 38l10-4M78 50l12 0" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
-   drop:`<path d="M50 18q-24 0 -24 30v18h48V48q0-30-24-30z" fill="url(#${id})" stroke="${d}" stroke-width="3"/><rect x="22" y="64" width="56" height="8" rx="4" fill="${d}"/><circle cx="50" cy="80" r="6" fill="${d}"/><circle cx="50" cy="14" r="5" fill="none" stroke="${d}" stroke-width="3"/><path d="M38 34q4-8 12-9" stroke="#fff8" stroke-width="3" fill="none"/>`,
-   gauge:`<path d="M50 14q20 24 16 42q14-10 8-22q14 18 4 36q-10 16-28 16q-20 0-28-18q-8-18 8-34q0 14 8 18q-4-20 12-38z" fill="url(#${id})" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><path d="M50 52q10 10 4 22q-4 6-8 0q-6-10 4-22z" fill="#fff9"/>`,
-   fever:`<path d="M28 18h44M28 84h44" stroke="${d}" stroke-width="6" stroke-linecap="round"/><path d="M32 20q0 22 18 31q-18 9-18 31h36q0-22-18-31q18-9 18-31z" fill="url(#${id})" stroke="${d}" stroke-width="3"/><path d="M40 76q10-12 20 0z" fill="#fff8"/>`}[k];
+function treIcon(k,r){const [c,d]=TCOL[r];const id='g'+k+Math.random().toString(36).slice(2,6);const F=`url(#${id})`,st=`stroke="${d}" stroke-width="3" stroke-linejoin="round"`;
+  const sh={pow:`<rect x="45" y="40" width="10" height="46" rx="3" fill="${d}"/><rect x="22" y="22" width="56" height="24" rx="5" fill="${F}" ${st}/><rect x="28" y="27" width="12" height="5" rx="2" fill="#fff8"/>`,
+   val:`<circle cx="50" cy="52" r="30" fill="${F}" stroke="${d}" stroke-width="4"/><rect x="42" y="44" width="16" height="16" fill="${d}"/><circle cx="50" cy="52" r="22" fill="none" stroke="#fff6" stroke-width="2"/>`,
+   walk:`<path d="M34 18h24l4 62q0 6-6 6H38q-6 0-6-6z" fill="${F}" ${st}/><path d="M38 36q8 10 22 0" stroke="${d}" stroke-width="4" fill="none"/><path d="M40 70h16" stroke="#fff7" stroke-width="3"/>`,
+   drop:`<circle cx="50" cy="58" r="26" fill="${F}" ${st}/><circle cx="50" cy="30" r="20" fill="${F}" ${st}/><path d="M33 16l4 12M67 16l-4 12" stroke="${d}" stroke-width="4"/><path d="M42 30h4M54 30h4M46 38q4 3 8 0" stroke="${d}" stroke-width="3" fill="none"/><path d="M72 46q10-14 4-24" stroke="${d}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="50" cy="60" r="7" fill="#ffd860" stroke="${d}" stroke-width="2"/>`,
+   gauge:`<circle cx="46" cy="58" r="26" fill="${F}" ${st}/><path d="M62 36q8-12 18-10" stroke="${d}" stroke-width="4" fill="none"/><path d="M80 26l6-6M82 30l8 0M78 20l0-8" stroke="#ffd860" stroke-width="3" stroke-linecap="round"/><path d="M32 50q6-10 16-10" stroke="#fff8" stroke-width="3" fill="none"/>`,
+   fever:`<path d="M28 18h44M28 84h44" stroke="${d}" stroke-width="6" stroke-linecap="round"/><path d="M32 20q0 22 18 31q-18 9-18 31h36q0-22-18-31q18-9 18-31z" fill="${F}" ${st}/><path d="M40 76q10-12 20 0z" fill="#fff8"/>`,
+   geo:`<path d="M50 10l14 30-14 50-14-50z" fill="${F}" ${st}/><path d="M28 36l10 22-8 30-12-24z" fill="${F}" ${st}/><path d="M72 36l-10 22 8 30 12-24z" fill="${F}" ${st}/><path d="M50 14v70" stroke="#fff7" stroke-width="2"/>`,
+   box:`<circle cx="34" cy="38" r="18" fill="none" stroke="${F}" stroke-width="10"/><circle cx="34" cy="38" r="18" fill="none" stroke="${d}" stroke-width="2"/><path d="M48 50l34 34M66 68l8-8M74 76l8-8" stroke="${d}" stroke-width="9" stroke-linecap="round"/><path d="M48 50l34 34" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
+   combo:`<path d="M20 70q-8-30 22-30h16q30 0 22-30" fill="none" stroke="${d}" stroke-width="12" stroke-linecap="round"/><path d="M20 70q-8-30 22-30h16q30 0 22-30" fill="none" stroke="${F}" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="40" r="9" fill="${F}" ${st}/><path d="M20 70l-6 14M24 72l4 14" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`,
+   fmul:`<ellipse cx="50" cy="34" rx="32" ry="12" fill="${F}" ${st}/><path d="M18 34v30q0 12 32 12t32-12V34" fill="${F}" ${st}/><ellipse cx="50" cy="34" rx="24" ry="7" fill="#fff6"/><path d="M14 14l20 16M86 14l-20 16" stroke="${d}" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="58" r="8" fill="none" stroke="${d}" stroke-width="3"/>`,
+   gval:`<path d="M50 14l30 22-30 52-30-52z" fill="${F}" ${st}/><path d="M20 36h60M36 36l14 52 14-52M36 36l14-22 14 22" stroke="${d}" stroke-width="2" fill="none"/><path d="M30 34l10-12" stroke="#fff9" stroke-width="3"/>`,
+   luck:`<circle cx="50" cy="44" r="30" fill="${F}" stroke="${d}" stroke-width="5"/><circle cx="50" cy="44" r="22" fill="none" stroke="#fff5" stroke-width="2"/><path d="M38 34q6-8 14-8" stroke="#fffb" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M42 74h16l4 14H38z" fill="${d}"/>`,
+   all:`<path d="M16 72l-4-44 22 18 16-28 16 28 22-18-4 44z" fill="${F}" ${st}/><rect x="16" y="72" width="68" height="12" rx="3" fill="${d}"/><circle cx="50" cy="56" r="7" fill="#fff"/><circle cx="30" cy="62" r="4" fill="#fffa"/><circle cx="70" cy="62" r="4" fill="#fffa"/>`,
+   fneed:`<path d="M44 10q26 2 26 26q0 22-26 26q-12 2-12 14q0 10 10 12q-24 0-26-22q-2-20 16-26q16-4 16-16q0-8-4-14z" fill="${F}" ${st}/><circle cx="52" cy="34" r="6" fill="${d}"/><path d="M76 60l-8 12h8l-10 16" stroke="#ffd860" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+   twin:`<rect x="20" y="22" width="56" height="26" rx="6" fill="${F}" ${st}/><rect x="44" y="44" width="10" height="44" rx="3" fill="${d}"/><path d="M26 28h14" stroke="#fff8" stroke-width="4"/><circle cx="76" cy="70" r="8" fill="#ffd860" stroke="${d}" stroke-width="2"/><circle cx="20" cy="76" r="6" fill="#ffd860" stroke="${d}" stroke-width="2"/>`}[k];
   const grad=r===4?`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8ae0"/><stop offset=".35" stop-color="#ffd860"/><stop offset=".65" stop-color="#7dffb0"/><stop offset="1" stop-color="#7cc4ff"/></linearGradient>`:`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>`;
   const star=(x,y,s)=>`<path d="M${x} ${y-s}L${x+s*.3} ${y-s*.3}L${x+s} ${y}L${x+s*.3} ${y+s*.3}L${x} ${y+s}L${x-s*.3} ${y+s*.3}L${x-s} ${y}L${x-s*.3} ${y-s*.3}z" fill="#fff"/>`;
-  const deco=(r>=2?star(82,18,7):'')+(r>=3?star(16,30,5)+star(86,78,5):'')+(r>=4?star(14,84,7)+star(50,6,5):'');
+  const deco=(r>=2?star(84,16,7):'')+(r>=3?star(14,30,5)+star(88,80,5):'')+(r>=4?star(12,86,7)+star(50,5,5):'');
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>${grad}</defs>${r>=1?`<circle cx="50" cy="50" r="46" fill="${c}" opacity="${0.08+r*0.05}"/>`:''}${sh}${deco}</svg>`;}
 function confetti(n){const cols=['#ff5ad0','#ffc040','#7dff6a','#5ab4ff','#c07aff','#fff'];for(let i=0;i<n;i++){const e=document.createElement('div');e.className='cf';e.style.left=(Math.random()*100)+'vw';e.style.background=pick(cols);
   const dx=(Math.random()-0.5)*120,du=1.4+Math.random()*1.2;e.style.transition=`transform ${du}s cubic-bezier(.3,.6,.6,1), opacity .4s ${du-0.3}s`;document.body.appendChild(e);void e.offsetWidth;
   e.style.transform=`translate(${dx}px,${innerHeight+40}px) rotate(${(Math.random()-0.5)*900}deg)`;e.style.opacity=0;setTimeout(()=>e.remove(),du*1000+200);}}
 function openChest(fb){chestOn=false;chest.visible=false;const p=chest.position.clone();p.y+=0.6;
   for(let k=0;k<(LITE?8:22);k++)spawnShard(p.x,p.y,p.z,(Math.random()-0.5)*7,5+Math.random()*7,(Math.random()-0.5)*7,0.14,Math.random()<0.5?'#ffd040':'#ffffff');shock(p,2.4,0xffd040,0.5);crack(0.8);
-  const b=fb||rollBuf(Math.random);addBuf(S,b);save();
+  chestQ=1+tn(S,'twin');reveal(fb);}
+let chestQ=0;
+function reveal(fb){chestQ--;const b=fb||rollBuf(Math.random);addBuf(S,b);save();
   const g=$('gacha'),nm=$('gName'),rr=$('gRar'),ok=$('gOk'),ic=$('gIcon'),ray=$('gRays'),card=$('gCard');g.classList.add('on');ok.style.visibility='hidden';$('gSum').textContent='';$('gHave').textContent='';rr.textContent='';
   card.className='';card.style.borderColor='';ray.className='';ray.style.opacity=0;nm.textContent='？？？';nm.style.color='#888';
-  const ks=Object.keys(BUFS);let i=0;ic.className='spin';
+  let i=0;ic.className='spin';
   // レア度が高いほどリールが長く、途中で光り始める（確定演出）
-  const T=1000+b.r*450;const spin=setInterval(()=>{const k=ks[i++%ks.length];const rr2=i*70>T-700?Math.min(b.r,(Math.random()*(b.r+1))|0):(Math.random()*2)|0;ic.innerHTML=treIcon(k,rr2);if(opt.sound&&AC&&i%2)ping(4+i%6,0.3);},70);
+  const T=1000+b.r*450;const spin=setInterval(()=>{const lo=i*70>T-700?b.r:0;const cand=TRE.filter(t=>t.r<=Math.max(lo,1)&&t.r>=Math.min(lo,1)-1);const t=cand[i++%cand.length];ic.innerHTML=treIcon(t.k,t.r);if(opt.sound&&AC&&i%2)ping(4+i%6,0.3);},70);
   if(b.r>=2)setTimeout(()=>{ray.style.background=`conic-gradient(from 0deg,${TCOL[b.r][0]}00,${TCOL[b.r][0]}aa,${TCOL[b.r][0]}00,${TCOL[b.r][0]}aa,${TCOL[b.r][0]}00,${TCOL[b.r][0]}aa,${TCOL[b.r][0]}00)`;ray.style.opacity=0.35;ray.className='on';card.style.borderColor=TCOL[b.r][0];if(opt.sound&&AC)ping(14,0.6);},T-600);
-  setTimeout(()=>{clearInterval(spin);const col=RAR[b.r].col,B=BUFS[b.k],have=S.tre[b.id];
+  setTimeout(()=>{clearInterval(spin);const col=RAR[b.r].col,have=tn(S,b.k);
     ic.className='';ic.innerHTML=treIcon(b.k,b.r);void ic.offsetWidth;ic.className='pop';
     nm.textContent=b.nm;nm.style.color=col;rr.textContent='【'+RAR[b.r].nm+'】';rr.style.color=col;
     nm.style.transition='none';nm.style.transform='scale(1.6)';void nm.offsetWidth;nm.style.transition='transform .3s cubic-bezier(.2,1.6,.4,1)';nm.style.transform='scale(1)';
-    const one=B.v[b.r],sum=Math.round(one*have*10)/10;
-    $('gHave').innerHTML=`${B.nm} +${one}${B.u}　／　持っている数 <b>${have}個</b><br>この宝物で ${B.nm} <b style="color:${col}">+${sum}${B.u}</b>　（${B.nm}の合計 +${S.buf[b.k]}${B.u}${B.cap?'、上限'+B.cap+B.u:''}）`;
+    $('gHave').innerHTML=`${b.d}<br>持っている数 <b>${have}個</b>　→　${b.ab} <b style="color:${col}">${treEff(S,b.k)}</b>`;
     if(b.r>=1){ray.style.background=`conic-gradient(from 0deg,${col}00,${col},${col}00,${col},${col}00,${col},${col}00,${col},${col}00)`;ray.style.opacity=b.r>=3?0.9:0.5;ray.className='on';}
     card.style.borderColor=col;if(b.r>=4)card.className='r4';
     if(opt.sound&&AC){for(let j=0;j<=b.r+1;j++)setTimeout(()=>ping(6+j*3,1),j*80);}vib(b.r>=4?[40,40,40,40,160]:15+b.r*20);
     if(b.r>=2){void card.offsetWidth;card.classList.add('shake');}
     if(b.r>=3){flash(b.r>=4?0.7:0.4);jack(b.r>=4?'神話級の宝物！':'レジェンド！',col);confetti(b.r>=4?(LITE?30:70):(LITE?14:30));boom();}
     if(b.r>=4){const rb=$('rainbow');rb.classList.remove('on');void rb.offsetWidth;rb.classList.add('on');setTimeout(()=>confetti(LITE?20:50),600);}
-    $('gSum').innerHTML='宝物の合計（転生しても消えない）<br>'+Object.keys(S.buf).map(k=>bufTxt(k,S.buf[k])).join('　');ok.style.visibility='visible';},T);}
-$('gOk').onclick=()=>{$('gacha').classList.remove('on');$('gCard').style.borderColor='';$('gCard').className='';$('gRays').className='';};
+    $('gSum').textContent=chestQ>0?'まだ入っている！（あと'+chestQ+'個）':'宝物は転生しても消えない';ok.textContent=chestQ>0?'次の宝物':'受け取る';ok.style.visibility='visible';},T);}
+$('gOk').onclick=()=>{if(chestQ>0){reveal();return;}$('gacha').classList.remove('on');$('gCard').style.borderColor='';$('gCard').className='';$('gRays').className='';};
 function updDopa(rdt){
   const dig=mode==='dig';
-  if(dig){comboT+=rdt;if(comboT>COMBO_GAP&&combo>0){combo=0;}if(S.fever>0)S.fever=Math.max(0,S.fever-rdt);}
+  if(dig){comboT+=rdt;if(comboT>comboGap(S)&&combo>0){combo=0;fvc=0;}if(S.fever>0)S.fever=Math.max(0,S.fever-rdt);}
   const fv=S.fever>0;const cb=$('combo');cb.style.opacity=dig&&(combo>=3||fv)?1:0;cb.classList.toggle('fv',fv);
   $('cbL').textContent=fv?'連　フィーバー '+S.fever.toFixed(1)+'秒':'連';
-  $('cbI').style.transform='scaleX('+(fv?S.fever/feverLen(S):(combo%FEVER_NEED)/FEVER_NEED)+')';
+  $('cbI').style.transform='scaleX('+(fv?S.fever/feverLen(S):fvc/feverNeed(S))+')';
   $('fever').classList.toggle('on',fv&&dig);$('fever').style.display=fv&&dig?'':'none';
   // 晶洞の光
   let gi=0;for(const c of O){if(gi>=geoGlow.length)break;if(c.geo&&c.alive&&c.grow>0.5){const g=geoGlow[gi++];cpos(c,g.position);g.position.z+=c.s*0.6;g.visible=true;const s=c.s*2.6*(1+0.15*Math.sin(performance.now()/150));g.scale.set(s,s,1);}}for(;gi<geoGlow.length;gi++)geoGlow[gi].visible=false;
@@ -1039,8 +1072,8 @@ function renderPerm(){
   const g=coreGain(S);let h=`<div role="button" class="tl wide rb ${g>0?'ok':''}" id="rbB"><span><span class="nm dg">${rbArm?'もう一度押すと転生':'拠点を深くに移す（転生）'}</span><br><span class="lv">${g>0?'砕いた数・回収した岩・ツリーの強化・投げ物（★以外）が0に戻る。核 <b style="color:var(--pink)">+'+g+'</b>':'「マントル」（10万個）まで掘ると転生できる'}</span></span><span class="cs dg" style="font-size:22px;color:var(--pink)">${g>0?'+'+g:''}</span></div>`;
   for(const u of PERM){const l=pv(S,u.id),mx=l>=u.max,c=u.cost(l);
     h+=`<div role="button" class="tl ${mx?'max':S.core>=c?'ok':''}" data-p="${u.id}"><span class="k dg">${ICON[u.id]}</span><span class="top"><span class="nm dg">${u.nm}</span><span class="cs">${mx?'極':c+'核'}</span></span><span class="lv">Lv${l}　${u.ef(l)}</span><span class="ds">${u.d}</span></div>`;}
-  {const ks=Object.keys(S.buf||{});let bk='';for(const k of Object.keys(BUFS))for(let r=0;r<5;r++){const n=(S.tre||{})[k+r]||0;bk+=`<div class="${n?'':'no'}" title="${n?TRE_NM[k][r]:'？？？'}">${treIcon(k,r)}${n?`<i>×${n}</i>`:''}</div>`;}
-   h+=`<div id="treBox"><span class="dg" style="font-size:16px">宝物帳</span> <small style="color:#cdbca4">宝箱から・転生しても消えない</small><br><span style="font-size:12px;color:#ff9a5a">${ks.length?ks.map(k=>bufTxt(k,S.buf[k])).join('　'):'まだない。掘っていると宝箱が出る'}</span><div id="treBook">${bk}</div></div>`;}
+  {let bk='',ef='';for(const t of TRE){const n=tn(S,t.k);bk+=`<div class="${n?'':'no'}">${treIcon(t.k,t.r)}${n?`<i>×${n}</i>`:''}</div>`;if(n)ef+=`<div style="color:${RAR[t.r].col}">${t.nm}×${n}　${t.ab} ${treEff(S,t.k)}</div>`;}
+   h+=`<div id="treBox"><span class="dg" style="font-size:16px">宝物帳</span> <small style="color:#cdbca4">宝箱から・転生しても消えない（横の列がレア度）</small><div id="treBook">${bk}</div><div style="font-size:12px;margin-top:8px;line-height:1.6">${ef||'まだない。掘っていると宝箱が出る'}</div></div>`;}
   $('permView').innerHTML=h;
 }
 $('permView').addEventListener('click',e=>{audio();
@@ -1078,7 +1111,7 @@ $('invView').addEventListener('click',e=>{if(e.target.id==='bulkDel'){audio();if
   save();renderInv();});
 function updBaseHud(){{let g='';if(!seenUp._buy)g='岩を降ろした！ 光っている強化を2回タップで強化しよう';else if((S.inv||[]).length&&!seenUp._equip)g='「投げ物」タブで、拾った投げ物を装備しよう';$('bGuide').style.display=g?'block':'none';$('bGuide').textContent=g;}document.querySelector('#bTabs .tb[data-t=inv]').classList.toggle('dot',!seenUp._inv&&(S.inv||[]).length>0);const tr=(S.tr||[]).length;$('bUnit').textContent=btab==='p'?'核':(tr?'運搬中'+tr+'台　':'')+'回収した岩';$('bRock').textContent=fmt(btab==='p'?S.core:S.sh);
   document.querySelector('#bTabs .tb[data-t=p]').classList.toggle('dot',!seenUp._rb&&coreGain(S)>0);}
-function goBase(){if(mode!=='dig')return;audio();combo=0;mode='out';modeT=0;saveZ=camZ;$('baseB').style.display='none';$('sp').style.display='none';$('guide').style.display='none';
+function goBase(){if(mode!=='dig')return;audio();combo=0;fvc=0;mode='out';modeT=0;saveZ=camZ;$('baseB').style.display='none';$('sp').style.display='none';$('guide').style.display='none';
   if(opt.sound&&AC){const t=AC.currentTime;noise(t,0.9,'bandpass',600,0.3);}}
 function refreshBase(){renderTree();updBaseHud();if(btab==='inv'){S.newIt=0;renderInv();}if(btab==='p')renderPerm();}
 function arriveBase(){seenUp._base=1;if((S.rec||0)>0){S.sh+=S.rec;S.rec=0;}if(lv(S,'cart')&&(S.bag||0)>0){S.sh+=S.bag;S.bag=0;setTimeout(()=>{for(let i=0;i<3;i++)setTimeout(dumpPile,i*150);},300);}
@@ -1109,11 +1142,15 @@ $('oNums').onclick=()=>{opt.nums=!opt.nums;syncOpt();save();};
 $('oSound').onclick=()=>{opt.sound=!opt.sound;if(opt.sound)audio();syncOpt();save();};
 $('oVib').onclick=()=>{opt.vib=!opt.vib;syncOpt();save();};
 $('oLite').onclick=()=>{opt.lite=!opt.lite;save();location.reload();};
-$('oReset').onclick=()=>{const b=$('oReset');if(b.textContent!=='本当に？'){b.textContent='本当に？';return;}try{localStorage.removeItem('saisho-v7');}catch(e){}location.reload();};
+// 記録を消す：保存を止めてから、設定以外を全部まっさらにして読み直す
+var resetting=false;
+function resetAll(){resetting=true;try{for(const k of Object.keys(localStorage))if(k.startsWith('saisho'))localStorage.removeItem(k);localStorage.setItem('saisho-v7',JSON.stringify({opt,S:newState(),seen:false,guide:0,seenUp:{},t:Date.now()}));}catch(e){}
+  try{location.reload();}catch(e){}setTimeout(()=>{try{location.href=location.href;}catch(e){}},600);}
+$('oReset').onclick=()=>{const b=$('oReset');if(b.textContent!=='本当に？'){b.textContent='本当に？';return;}resetAll();};
 $('startB').onclick=()=>{seen=true;$('welcome').classList.remove('on');audio();save();};
 $('offClose').onclick=()=>$('offline').classList.remove('on');
 $('endWatch').onclick=()=>$('ending').classList.remove('on');
-$('endAgain').onclick=()=>{try{localStorage.removeItem('saisho-v7');}catch(e){}location.reload();};
+$('endAgain').onclick=resetAll;
 $('count').onclick=()=>showTip('<b>砕いた数</b><br>ゴールは1無量大数（10の68乗）個。');
 $('rate').onclick=()=>showTip('<b>毎秒</b>：いま1秒あたりに砕けている数。');
 $('pips').onclick=()=>showTip('<b>景</b>：宇宙の果てまでの道のり。1本が1つの景。');
@@ -1126,7 +1163,7 @@ function load(){
       if(away>60&&P.auto>0&&!S.done){const n=addRock(S,P.auto*away*0.5,P);if(lv(S,'cart')){S.sh+=(S.pend||0);S.pend=0;}else S.pend=Math.min(S.pend||0,packCap(lv(S,'pack'))*P.val);for(const r of (S.tr||[]))S.sh+=r.amt;S.tr=[];$('offTxt').innerHTML='留守のあいだも岩が貯まっていた。<br><b class="dg" style="font-size:24px;color:var(--lava)">+'+fmt(n)+' 個</b>';$('offline').classList.add('on');}}
   }catch(e){}
 }
-function save(){try{localStorage.setItem('saisho-v7',JSON.stringify({S,opt,seen,guide,seenUp,t:Date.now()}));}catch(e){}}
+function save(){if(resetting)return;try{localStorage.setItem('saisho-v7',JSON.stringify({S,opt,seen,guide,seenUp,t:Date.now()}));}catch(e){}}
 
 // ================= ループ =================
 let shown=0,rateNow=0,last=performance.now()/1000,saveT=0,gridT=0,emitAcc=0,ended=false,speedNow=0;
