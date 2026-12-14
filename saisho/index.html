@@ -231,7 +231,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
   <li><b>コンボ・フィーバー</b>：命中を続けると「連」が伸びる（2.5秒以上あくと途切れる）。30連でフィーバー：数秒間、どの岩も一発で割れて砕ける数が3倍。続けるとまた30連で延長。</li>
   <li><b>晶洞</b>：たまに紫に光る岩がある。硬いけど、割ると中から結晶があふれて岩がどっさり入る。</li>
   <li><b>宝箱</b>：命中45回ごとに足元に宝箱が出る。開けると宝物が当たる。宝物はレア度ごとに効果がちがう（ノーマル＝威力・岩の価値・脚力／レア＝投げ物運・技ゲージ・フィーバー時間／エピック＝晶洞・宝箱・コンボ／レジェンド＝フィーバーの勢い・晶洞の中身・目利き／神話＝すべて×1.5・フィーバーの近さ・宝箱の中身+1）。重ねがけで効いて、<b>転生しても消えない</b>。拠点の「転生」タブの宝物帳で見られる。</li>
-  <li><b>景</b>：深く掘ると景（地層）が変わり、岩が硬くなる。硬い岩は何回か当てると割れる（強い投げ物ほど少ない回数）。拠点にいる間は景は進まない。</li>
+  <li><b>景</b>：砕いた数が10倍になるごとに30m先まで掘れる。<b>自分が歩いた距離</b>が次の景の場所（画面上の「あと◯m」）に届くと景（地層）が変わり、岩が硬くなる。脚力を上げると早く着く。硬い岩は何回か当てると割れる（強い投げ物ほど少ない回数）。拠点にいる間は景は進まない。</li>
   <li><b>自動</b>：波動・雪崩・拍動・雷・超新星は岩が貯まるだけ。雪崩は集めた岩が多いほど速く増える。</li>
   <li><b>転生</b>：「マントル」まで掘ると、拠点の「転生」でやり直して<b>核</b>をもらえる。核の強化は消えない。宇宙の果てに届くには転生が必要。</li>
   <li><b>操作</b>：スワイプで見回す（指を離すとゆっくり前に戻る）、2本指でズーム。画面上の一行が「今やること」。数字は設定の「数字を表示」で出せる。</li>
@@ -399,6 +399,12 @@ function chainCap(l){return 4+3*l;}
 function lv(S,id){return S.lv[id]||0;}
 function pv(S,id){return S.pl[id]||0;}
 function upCost(u,l){return u.base*Math.pow(u.k,l);}
+// 距離：砕いた数が10倍になるごとに MPD メートル先まで掘れる。景は「歩いた距離」で進む
+const MPD=+(typeof process!=='undefined'&&process.env&&process.env.MPD)||30;
+function digTo(S){return MPD*Math.log10((S.C||0)+1);}// 掘れている深さ（m）
+function stageM(i){return MPD*STAGES[i].lg;}// その景が始まる距離（m）
+const GOALM=MPD*Math.log10(GOAL);
+function walkTo(S,w){S.walk=w;let s=S.stage;for(let i=s+1;i<STAGES.length;i++)if(w>=stageM(i)-1e-6)s=i;if(s>S.stage)S.stage=s;if(w>=GOALM-1e-6)S.done=true;}
 function stageOf(C){let s=0;for(let i=0;i<STAGES.length;i++)if(C>=Math.pow(10,STAGES[i].lg))s=i;return s;}
 function newState(){return {inv:[],eq:-1,tot:0,C:0,sh:0,lv:{},pl:{},core:0,rb:0,stage:0,t:0,tt:0,best:0,sp:0,novaT:0,beatT:0,done:false};}
 function params(S){
@@ -418,11 +424,8 @@ function params(S){
 }
 function addBreak(S,n,P){
   n=Math.min(n,GOAL-S.C);
-  if(S.hold&&S.stage+1<STAGES.length){const lim=Math.pow(10,STAGES[S.stage+1].lg)*0.999;n=Math.min(n,Math.max(0,lim-S.C));}// 拠点にいる間・留守の間は次の景へ進まない
   if(n<=0)return 0;
   S.C+=n;S.pend=(S.pend||0)+n*P.val;S.tot=(S.tot||0)+n*P.val;if(S.C>S.best)S.best=S.C;
-  const s=stageOf(S.C);if(s>S.stage)S.stage=s;
-  if(S.C>=GOAL)S.done=true;
   return n;
 }
 function addRock(S,n,P){if(n<=0)return 0;const v=n*P.val;S.pend=(S.pend||0)+v;S.tot=(S.tot||0)+v;return n;}
@@ -442,7 +445,7 @@ const RB_MIN=1e5;
 function coreGain(S){if(S.C<RB_MIN)return 0;return Math.floor(Math.pow(Math.log10(S.C)-4,1.6));}
 function rebirth(S){
   const g=coreGain(S);if(g<=0)return 0;
-  S.core+=g;S.rb++;S.C=0;S.sh=0;S.pend=0;S.bag=0;S.tr=[];S.tot=0;
+  S.core+=g;S.rb++;S.C=0;S.walk=0;S.sh=0;S.pend=0;S.bag=0;S.tr=[];S.tot=0;
   {const eqIt=equipped(S);const keepN=pv(S,'vault');const kept=(S.inv||[]).filter(x=>x.keep).slice(0,keepN);S.inv=kept;S.eq=eqIt?kept.indexOf(eqIt):-1;if(S.eq<0&&kept.length)S.eq=0;}S.stage=0;S.sp=0;S.novaT=0;S.beatT=0;S.t=0;S.lv={};S.fever=0;// 宝物（S.buf）は転生しても消えない
   const h=pv(S,'head');if(h){S.lv.tap=3*h;S.lv.auto=3*h;S.lv.meteor=1;}
   return g;
@@ -1195,7 +1198,7 @@ $('pips').innerHTML=STAGES.slice(0,9).map(()=>'<i></i>').join('');
 function load(){
   try{const d=JSON.parse(localStorage.getItem('saisho-v7')||'null');
     if(d&&d.S){S=Object.assign(newState(),d.S);seen=!!d.seen;guide=d.guide||0;seenUp=d.seenUp||{};
-      fixTre(S);const away=Math.min(2*3600,(Date.now()-(d.t||Date.now()))/1000);const P=params(S);
+      fixTre(S);if(S.walk==null)S.walk=Math.max(stageM(S.stage),digTo(S)-3);const away=Math.min(2*3600,(Date.now()-(d.t||Date.now()))/1000);const P=params(S);
       if(away>60&&P.auto>0&&!S.done){const n=addRock(S,P.auto*away*0.5,P);if(lv(S,'cart')){S.sh+=(S.pend||0);S.pend=0;}else S.pend=Math.min(S.pend||0,packCap(lv(S,'pack'))*P.val);for(const r of (S.tr||[]))S.sh+=r.amt;S.tr=[];$('offTxt').innerHTML='留守のあいだも岩が貯まっていた。<br><b class="dg" style="font-size:24px;color:var(--lava)">+'+fmt(n)+' 個</b>';$('offline').classList.add('on');}}
   }catch(e){}
 }
@@ -1224,10 +1227,10 @@ function frame(){
     e.m.children[0].material.opacity=e.kind==='bolt'?1-u:(u<0.3?1:(1-u)/0.7);if(e.kind==='pillar'){const w=1+u*0.6;e.m.scale.set(w,0.3+Math.min(1,u*5)*0.7,w);}}
   // 掘り進む：毎秒砕ける数が多いほど速い＋叩いたぶん前へ
   const autoRate=P.auto+P.aval*(S.tot||0);
-  const base=0;
   const pv2=Math.min(push,dt*6);push-=pv2;
-  const adv=dt>0&&mode==='dig'?base*dt+pv2:0;faceZ-=adv;S.dep=(S.dep||0)+adv;
-  let walking=false;if(mode==='dig'&&dt>0){const gap=camZ-faceZ-STAND;if(gap>0.02){const st=Math.min(gap,walkSpeed()*dt);camZ-=st;walking=true;stepAcc+=st;if(stepAcc>1.1){stepAcc=0;if(opt.sound&&AC)noise(AC.currentTime,0.06,'lowpass',260,0.18);}}}
+  // 掘れている深さ（砕いた数で決まる）まで正面が進み、自分が歩いた距離で景が進む
+  let adv=0;if(dt>0&&mode==='dig'){const ahead=Math.max(0,digTo(S)-(S.walk||0));const des=camZ-STAND-ahead;if(faceZ>des){adv=Math.min(faceZ-des,dt*(2+(faceZ-des)*2.5));faceZ-=adv;}}
+  let walking=false;if(mode==='dig'&&dt>0){const gap=camZ-faceZ-STAND;if(gap>0.02){const st=Math.min(gap,walkSpeed()*dt);camZ-=st;walking=true;stepAcc+=st;walkTo(S,(S.walk||0)+st);if(stepAcc>1.1){stepAcc=0;if(opt.sound&&AC)noise(AC.currentTime,0.06,'lowpass',260,0.18);}}}
   const viewZ=camZ+warpOff;const zf=faceZ;let digBudget=LITE?4:10;
   speedNow+=((dt>0?adv/dt:0)-speedNow)*Math.min(1,rdt*3);fovBoost+=(Math.min(22,speedNow*0.9)-fovBoost)*Math.min(1,rdt*4);
   // 岩
@@ -1311,14 +1314,14 @@ function frame(){
   shown=S.C<shown?S.C:shown+(S.C-shown)*Math.min(1,(rdt||0.016)*10);
   $('count').innerHTML=fmt(shown)+'<span class="u">個</span>';
   rateNow=S.done?0:autoRate+P.beat*P.tap;
-  $('rate').textContent='毎秒 '+fmt(rateNow)+' 個　深さ '+fmt(Math.floor(S.dep||0))+' m';
+  $('rate').textContent='毎秒 '+fmt(rateNow)+' 個　深さ '+fmt(Math.floor(S.walk||0))+' m';
   $('stg').textContent='第'+kn(S.stage+1)+'景 '+STAGES[S.stage].nm;
   {const ob=$('obj');let o='';if(mode==='dig'&&!S.done){const hasC=lv(S,'cart')>0;const pf=hasC?(S.bag||0)/Math.max(1,packCap(lv(S,'pack'))*P.val):(S.pend||0)/Math.max(1,cartCap);
     if(pf>=0.999)o='▶ リュック満杯：拠点で降ろそう';else if(S.newIt)o='▶ 新しい投げ物：拠点で確認';else if(objT>0.5&&UPG.some(u=>nodeState(u)==='ok'))o='▶ 強化できる：拠点へ';
-    else if(S.stage+1<STAGES.length-1)o='▶ 次の景「'+STAGES[S.stage+1].nm+'」まで掘る';else o='▶ 宇宙の果てまで掘る';}
+    else if(S.stage+1<STAGES.length){const left=Math.max(1,Math.ceil(stageM(S.stage+1)-(S.walk||0)));o=(S.stage+1<STAGES.length-1?'▶ 次の景「'+STAGES[S.stage+1].nm+'」まで':'▶ 宇宙の果てまで')+' あと '+fmt(left)+' m';}}
    ob.textContent=o;ob.style.display=o?'':'none';}
   {const it=equipped(S);const ec=$('eqChip');ec.style.display=mode==='dig'?'':'none';ec.innerHTML=it?`装備 <span style="color:${RAR[it.rar].col}">${it.nm}</span>`:'装備 素手の小石';}
-  const pis=$('pips').children;const lgc=Math.log10(Math.max(1,S.C));
+  const pis=$('pips').children;const lgc=(S.walk||0)/MPD;
   for(let i=0;i<pis.length;i++){const a=STAGES[i].lg,b=STAGES[i+1].lg;pis[i].className=lgc>=b?'on':lgc>=a?'cur':'';if(lgc>=a&&lgc<b)pis[i].style.setProperty('--p',Math.round((lgc-a)/(b-a)*100)+'%');}
   {const need=P.spNeed;$('sp').style.display=need<Infinity&&mode==='dig'?'flex':'none';const full=S.sp>=need;$('sp').classList.toggle('full',full);$('spBar').firstChild.style.transform='scaleX('+Math.min(1,S.sp/need)+')';$('spN').textContent=!opt.tech?'技OFF':full?'次のタップで発破':S.sp+'/'+need;}
   objT+=rdt||0;gridT+=rdt||0.016;if(gridT>0.25){gridT=0;syncTech();
