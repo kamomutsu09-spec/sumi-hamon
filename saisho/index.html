@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 #pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .pop{position:absolute;font-size:24px;color:#fff;white-space:nowrap;text-shadow:0 3px 0 #000,0 0 10px var(--lava);transform:translate(-50%,-50%);transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .7s}
 #banner{position:fixed;left:0;right:0;text-align:center;pointer-events:none;opacity:0}
-#banner b{display:block;font-size:64px;line-height:1;color:#fff;text-shadow:0 5px 0 #000,0 0 30px var(--lava)}
+#banner b{display:block;font-size:min(64px,12.5vw);white-space:nowrap;line-height:1;color:#fff;text-shadow:0 5px 0 #000,0 0 30px var(--lava)}
 #banner span{display:inline-block;max-width:92vw;margin-top:8px;font-size:13px;letter-spacing:.08em;background:var(--lava);color:#000;padding:3px 10px;font-weight:700}
 #cg{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:170px;pointer-events:none;display:none;background:#0009;border-radius:4px;padding:6px 8px}
 #cg .r{display:flex;align-items:center;gap:6px;font-size:11px;color:#e6d8c8;white-space:nowrap}#cg .r+.r{margin-top:4px}#cg .r span{width:5.5em}
@@ -77,6 +77,9 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 #treBook div i{position:absolute;right:2px;bottom:0;font-style:normal;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 #gRar{font-size:13px;font-weight:700;letter-spacing:.15em}#gName{font-size:26px;font-weight:700;white-space:nowrap}
 #gSum{font-size:12px;color:#cdbca4;min-height:3em;line-height:1.5}
+#tq{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 108px);transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:8}
+#tq div{display:flex;align-items:center;gap:8px;background:#140f0ce8;border:2px solid;padding:4px 12px 4px 6px;white-space:nowrap;box-shadow:0 3px 0 #000;transition:opacity .4s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+#tq svg{width:38px;height:38px}#tq b{font-size:15px}#tq small{font-size:11px;color:#e8dcc8;display:block}
 #chest-hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);background:#ffd23f;color:#000;font-weight:700;padding:6px 12px;font-size:14px;white-space:nowrap;pointer-events:none;display:none;z-index:5;box-shadow:0 3px 0 #000;animation:spf .5s infinite alternate}
 #guide{position:fixed;left:50%;transform:translateX(-50%);background:var(--bone);color:#000;padding:6px 12px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;display:none;z-index:5;box-shadow:0 3px 0 #000}
 </style>
@@ -93,7 +96,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 <div id="chain" class="dg"></div>
 <div id="fever"></div><div id="fvT" class="dg">フィーバー！</div><div id="rainbow"></div><div id="jack" class="dg"></div>
 <div id="combo"><b class="dg" id="cbN"></b><span id="cbL">連</span><div id="cbBar"><i id="cbI"></i></div></div>
-<div id="chest-hint">宝箱だ！ タップで開ける</div>
+<div id="tq"></div><div id="chest-hint">宝箱だ！ タップで開ける</div>
 <div id="gacha"><div id="gCard"><h3 class="dg">宝箱から宝物</h3><div id="gStage"><div id="gRays"></div><div id="gIcon"></div></div><div id="gRar"></div><div id="gName" class="dg"></div><div id="gHave"></div><div id="gSum"></div><button class="btn" id="gOk" style="visibility:hidden">受け取る</button></div></div>
 <div id="banner"><b id="bnB" class="dg"></b><span id="bnS"></span></div>
 <div id="guide"></div>
@@ -526,7 +529,7 @@ function pick(a){return a[(Math.random()*a.length)|0];}
 function placeChunk(c,init){
   const st=Math.min(S.stage,8),sp=SPACE(st);
   if(c.kind==='w'){
-    const j=Math.floor(c.i/PER);const GAP=sp?0:1.7;c.a=-Math.PI/2+GAP/2+((c.i%PER)+0.5)/PER*(6.283-GAP)+(Math.random()-0.5)*0.3;
+    const j=Math.floor(c.i/PER);const GAP=sp?1.5:1.7;c.a=-Math.PI/2+GAP/2+((c.i%PER)+0.5)/PER*(6.283-GAP)+(Math.random()-0.5)*0.3;
     c.r=sp?RT+0.6+Math.random()*13:RT+0.2+Math.random()*0.6;
     if(init)c.z=faceZ+0.5+j*SPACING+(Math.random()-0.5)*0.5;
     if(!init)c.grow=0;
@@ -917,6 +920,16 @@ function rainDrop(r){
 }
 
 // ---- 景の切り替え ----
+// ================= 宇宙の道（天の川） =================
+const MW_L=30,MW_N=LITE?160:420;const milky=new THREE.Group();scene.add(milky);
+{const pos=new Float32Array(MW_N*3),col=new Float32Array(MW_N*3);const pal=[[0.75,0.8,1],[1,0.8,1],[0.7,1,1],[1,1,1],[1,0.9,0.7]];
+  for(let i=0;i<MW_N;i++){const g=(Math.random()+Math.random()+Math.random()-1.5)/1.5;pos[i*3]=g*1.5;pos[i*3+1]=(Math.random()-0.5)*0.25;pos[i*3+2]=-Math.random()*MW_L;const c=pal[(Math.random()*pal.length)|0],b=0.5+Math.random()*0.5;col[i*3]=c[0]*b;col[i*3+1]=c[1]*b;col[i*3+2]=c[2]*b;}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const pm=new THREE.PointsMaterial({size:0.22,map:glowTex,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  const cv=document.createElement('canvas');cv.width=64;cv.height=8;const x=cv.getContext('2d');const gr=x.createLinearGradient(0,0,64,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(0.3,'rgba(120,110,255,0.55)');gr.addColorStop(0.5,'rgba(220,170,255,0.9)');gr.addColorStop(0.7,'rgba(120,110,255,0.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,8);
+  const bm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  for(let k=0;k<3;k++){const t=new THREE.Group();t.add(new THREE.Points(geo,pm));const band=new THREE.Mesh(new THREE.PlaneGeometry(4.2,MW_L),bm);band.rotation.x=-Math.PI/2;band.position.set(0,-0.05,-MW_L/2);t.add(band);t.position.z=-k*MW_L;milky.add(t);}}
+function updMilky(viewZ){const show=sp0();milky.visible=show;if(!show)return;milky.position.set(0,FLOORY+0.3,Math.floor((viewZ+6)/MW_L)*MW_L+MW_L);}
 // ================= ドパ要素 =================
 // 光の柱（投げ物ドロップ）
 const pillarGeo=new THREE.CylinderGeometry(0.4,0.55,16,14,1,true);pillarGeo.translate(0,8,0);
@@ -985,8 +998,16 @@ function confetti(n){const cols=['#ff5ad0','#ffc040','#7dff6a','#5ab4ff','#c07af
   e.style.transform=`translate(${dx}px,${innerHeight+40}px) rotate(${(Math.random()-0.5)*900}deg)`;e.style.opacity=0;setTimeout(()=>e.remove(),du*1000+200);}}
 function openChest(fb){chestOn=false;chest.visible=false;const p=chest.position.clone();p.y+=0.6;
   for(let k=0;k<(LITE?8:22);k++)spawnShard(p.x,p.y,p.z,(Math.random()-0.5)*7,5+Math.random()*7,(Math.random()-0.5)*7,0.14,Math.random()<0.5?'#ffd040':'#ffffff');shock(p,2.4,0xffd040,0.5);crack(0.8);
-  chestQ=1+tn(S,'twin');reveal(fb);}
+  chestQ=1+tn(S,'twin');if(tn(S,'box')>=1&&!fb){quickReveal();return;}reveal(fb);}
 let chestQ=0;
+// 宝の鍵を持っていたら演出なしで、上に小さく出すだけ
+function quickReveal(){const tq=$('tq');let top=0;
+  for(let q=0;q<chestQ;q++){const b=rollBuf(Math.random);addBuf(S,b);top=Math.max(top,b.r);const col=RAR[b.r].col;
+    const el=document.createElement('div');el.style.borderColor=col;el.innerHTML=treIcon(b.k,b.r)+`<span><b class="dg" style="color:${col}">${b.nm}</b>×${tn(S,b.k)}<small>${b.ab} ${treEff(S,b.k)}</small></span>`;
+    el.style.opacity=0;el.style.transform='scale(.6)';tq.appendChild(el);setTimeout(()=>{el.style.opacity=1;el.style.transform='scale(1)';},q*120+10);setTimeout(()=>{el.style.opacity=0;},2600+q*120);setTimeout(()=>el.remove(),3100+q*120);}
+  chestQ=0;save();if(opt.sound&&AC){for(let j=0;j<=top+1;j++)setTimeout(()=>ping(6+j*3,0.8),j*70);}vib(10+top*15);
+  if(top>=3){jack(top>=4?'神話級の宝物！':'レジェンド！',RAR[top].col);confetti(LITE?12:30);}
+  if(top>=4){const rb=$('rainbow');rb.classList.remove('on');void rb.offsetWidth;rb.classList.add('on');}}
 function reveal(fb){chestQ--;const b=fb||rollBuf(Math.random);addBuf(S,b);save();
   const g=$('gacha'),nm=$('gName'),rr=$('gRar'),ok=$('gOk'),ic=$('gIcon'),ray=$('gRays'),card=$('gCard');g.classList.add('on');ok.style.visibility='hidden';$('gSum').textContent='';$('gHave').textContent='';rr.textContent='';
   card.className='';card.style.borderColor='';ray.className='';ray.style.opacity=0;nm.textContent='？？？';nm.style.color='#888';
@@ -1241,7 +1262,7 @@ function frame(){
   for(let k=craters.length-1;k>=0;k--){const c=craters[k];c.life+=dt;if(c.life>=c.max||c.m.position.z>camera.position.z+4){scene.remove(c.m);c.m.material.dispose();craters.splice(k,1);continue;}c.m.material.opacity=Math.min(1,(c.max-c.life)/3);}
   flashL.intensity=Math.max(0,flashL.intensity-rdt*(flashL.intensity*4+1));
   // カメラ（一人称）
-  shell.position.set(0,0,Math.round(viewZ/5)*5+10);floor.position.set(0,FLOORY,Math.round(viewZ/4)*4-20);floor.visible=!SPACE(Math.min(S.stage,8));backdrop.position.set(0,0,zf-3.6);updBedrock(zf);faceL.position.set(0,0.3,zf+3.2);faceL.intensity=(mode==='base'?0:2.4)+Math.sin(t*9)*0.12+Math.sin(t*23)*0.06;
+  shell.position.set(0,0,Math.round(viewZ/5)*5+10);floor.position.set(0,FLOORY,Math.round(viewZ/4)*4-20);floor.visible=!SPACE(Math.min(S.stage,8));updMilky(viewZ);backdrop.position.set(0,0,zf-3.6);updBedrock(zf);faceL.position.set(0,0.3,zf+3.2);faceL.intensity=(mode==='base'?0:2.4)+Math.sin(t*9)*0.12+Math.sin(t*23)*0.06;
   // レール・トロッコ
   rails.position.z=viewZ;const SLL=NSL*1.2;
   for(let i=0;i<NSL;i++){if(slZ[i]>viewZ+4)slZ[i]-=SLL;else if(slZ[i]<viewZ+4-SLL)slZ[i]+=SLL;dummy.position.set(RAILX,RAILY-0.06,slZ[i]);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();sleepers.setMatrixAt(i,dummy.matrix);}
