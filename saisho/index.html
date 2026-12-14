@@ -14,6 +14,7 @@
 html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow:hidden;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
 .dg{font-family:"M PLUS 1","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:700;letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{touch-action:manipulation}html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cv{position:fixed;left:0;top:0;touch-action:none;display:block}
 #hud{position:fixed;left:0;right:0;top:0;background:linear-gradient(#000d,#0008 70%,#0000);padding-bottom:22px!important;padding:calc(env(safe-area-inset-top,0px) + 24px) 12px 0;pointer-events:none}
 #hud .r1{display:flex;align-items:center;justify-content:space-between}
@@ -78,7 +79,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 <div id="fever"></div><div id="fvT" class="dg">フィーバー！</div><div id="rainbow"></div><div id="jack" class="dg"></div>
 <div id="combo"><b class="dg" id="cbN"></b><span id="cbL">連</span><div id="cbBar"><i id="cbI"></i></div></div>
 <div id="chest-hint">宝箱だ！ タップで開ける</div>
-<div id="gacha"><div id="gCard"><h3 class="dg">宝箱</h3><div id="gReel"><div id="gRar"></div><div id="gName" class="dg"></div></div><div id="gSum"></div><button class="btn" id="gOk" style="visibility:hidden">受け取る</button></div></div>
+<div id="gacha"><div id="gCard"><h3 class="dg">宝箱から宝物</h3><div id="gReel"><div id="gRar"></div><div id="gName" class="dg"></div></div><div id="gSum"></div><button class="btn" id="gOk" style="visibility:hidden">受け取る</button></div></div>
 <div id="banner"><b id="bnB" class="dg"></b><span id="bnS"></span></div>
 <div id="guide"></div>
 <div id="cg"><div class="r" id="cgBR"><span>リュック</span><div class="b"><i id="cgBag"></i></div></div><div class="r"><span id="cgLT">トロッコ</span><div class="b"><i id="cgLoad"></i></div></div><div class="r" id="cgTR"><span>出発まで</span><div class="b"><i id="cgTime" class="t"></i></div></div><div id="cgHint" style="display:none;margin-top:4px;font-size:11px;color:var(--pink);font-weight:700">拠点に戻って降ろそう</div></div>
@@ -210,7 +211,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
   <li><b>技</b>：ツリーの桃色の枝で解放。発破（命中でゲージが溜まると次の命中が大爆発・焦げ跡が残る）、雷（跡に吸い寄せられて×3）、亀裂（長い連鎖で跡と跡をつなぐ）、落盤（発破のあと追撃）。右下の「技 ON/OFF」で止められる。</li>
   <li><b>コンボ・フィーバー</b>：命中を続けると「連」が伸びる（2.5秒以上あくと途切れる）。30連ごとにフィーバー：数秒間、どの岩も一発で割れて砕ける数が3倍。</li>
   <li><b>晶洞</b>：たまに紫に光る岩がある。硬いけど、割ると中から結晶があふれて岩がどっさり入る。</li>
-  <li><b>宝箱</b>：命中45回ごとに足元に宝箱が出る。開けると能力アップのガチャ（威力・岩の価値・脚力・投げ物運・技ゲージ・フィーバー時間）。転生するまで重ねがけで効く。</li>
+  <li><b>宝箱</b>：命中45回ごとに足元に宝箱が出る。開けると宝物が当たる（威力・岩の価値・脚力・投げ物運・技ゲージ・フィーバー時間）。重ねがけで効いて、<b>転生しても消えない</b>。拠点の「転生」タブで合計が見られる。</li>
   <li><b>景</b>：深く掘ると景（地層）が変わり、岩が硬くなる。硬い岩は何回か当てると割れる（強い投げ物ほど少ない回数）。拠点にいる間は景は進まない。</li>
   <li><b>自動</b>：波動・雪崩・拍動・雷・超新星は岩が貯まるだけ。雪崩は集めた岩が多いほど速く増える。</li>
   <li><b>転生</b>：「マントル」まで掘ると、拠点の「転生」でやり直して<b>核</b>をもらえる。核の強化は消えない。宇宙の果てに届くには転生が必要。</li>
@@ -273,7 +274,7 @@ function addItem(S,it){S.inv=S.inv||[];if(S.inv.length<INV_MAX){S.inv.push(it);i
   if(wi>=0&&itemMul(it)>wm){S.inv[wi]=it;return 'swap';}return 'full';}
 // ---- ドパ要素 ----
 const FEVER_MUL=3,FEVER_NEED=30,FEVER_T=6,COMBO_GAP=2.5,BOX_EVERY=45,GEO_P=0.025,GEO_BONUS=25;
-// 宝箱ガチャ：今回の転生のあいだだけ効くステータス上昇（重ねがけOK）
+// 宝箱から出る宝物：ステータス上昇。重ねがけOK、転生しても消えない
 const BUFS={pow:{nm:'威力',v:[5,10,20,40,100],u:'%'},val:{nm:'岩の価値',v:[5,10,20,40,100],u:'%'},walk:{nm:'脚力',v:[4,8,15,25,50],u:'%'},
  drop:{nm:'投げ物運',v:[5,10,20,40,80],u:'%'},gauge:{nm:'技ゲージ',v:[0.2,0.4,0.8,1.5,3],u:''},fever:{nm:'フィーバー時間',v:[5,10,20,40,80],u:'%'}};
 const BUF_W=[55,28,12,4,1];
@@ -389,7 +390,7 @@ function coreGain(S){if(S.C<RB_MIN)return 0;return Math.floor(Math.pow(Math.log1
 function rebirth(S){
   const g=coreGain(S);if(g<=0)return 0;
   S.core+=g;S.rb++;S.C=0;S.sh=0;S.pend=0;S.bag=0;S.tr=[];S.tot=0;
-  {const eqIt=equipped(S);const keepN=pv(S,'vault');const kept=(S.inv||[]).filter(x=>x.keep).slice(0,keepN);S.inv=kept;S.eq=eqIt?kept.indexOf(eqIt):-1;if(S.eq<0&&kept.length)S.eq=0;}S.stage=0;S.sp=0;S.novaT=0;S.beatT=0;S.t=0;S.lv={};S.buf={};S.boxN=0;S.fever=0;
+  {const eqIt=equipped(S);const keepN=pv(S,'vault');const kept=(S.inv||[]).filter(x=>x.keep).slice(0,keepN);S.inv=kept;S.eq=eqIt?kept.indexOf(eqIt):-1;if(S.eq<0&&kept.length)S.eq=0;}S.stage=0;S.sp=0;S.novaT=0;S.beatT=0;S.t=0;S.lv={};S.fever=0;// 宝物（S.buf）は転生しても消えない
   const h=pv(S,'head');if(h){S.lv.tap=3*h;S.lv.auto=3*h;S.lv.meteor=1;}
   return g;
 }
@@ -921,7 +922,7 @@ function openChest(){chestOn=false;chest.visible=false;const p=chest.position.cl
     nm.style.transition='none';nm.style.transform='scale(1.6)';void nm.offsetWidth;nm.style.transition='transform .3s cubic-bezier(.2,1.6,.4,1)';nm.style.transform='scale(1)';
     $('gCard').style.borderColor=col;if(opt.sound&&AC){for(let j=0;j<=b.r+1;j++)setTimeout(()=>ping(6+j*3,1),j*80);}vib(15+b.r*20);
     if(b.r>=3){flash(0.4);jack(b.r>=4?'神話級！':'レジェンド！',col);}if(b.r>=4){const rb=$('rainbow');rb.classList.remove('on');void rb.offsetWidth;rb.classList.add('on');}
-    $('gSum').innerHTML='いまの合計（転生まで）<br>'+Object.keys(S.buf).map(k=>bufTxt(k,S.buf[k])).join('　');ok.style.visibility='visible';},1100+b.r*250);}
+    $('gSum').innerHTML='宝物の合計（転生しても消えない）<br>'+Object.keys(S.buf).map(k=>bufTxt(k,S.buf[k])).join('　');ok.style.visibility='visible';},1100+b.r*250);}
 $('gOk').onclick=()=>{$('gacha').classList.remove('on');$('gCard').style.borderColor='';};
 function updDopa(rdt){
   const dig=mode==='dig';
@@ -988,6 +989,7 @@ function renderPerm(){
   const g=coreGain(S);let h=`<div role="button" class="tl wide rb ${g>0?'ok':''}" id="rbB"><span><span class="nm dg">${rbArm?'もう一度押すと転生':'拠点を深くに移す（転生）'}</span><br><span class="lv">${g>0?'砕いた数・回収した岩・ツリーの強化・投げ物（★以外）が0に戻る。核 <b style="color:var(--pink)">+'+g+'</b>':'「マントル」（10万個）まで掘ると転生できる'}</span></span><span class="cs dg" style="font-size:22px;color:var(--pink)">${g>0?'+'+g:''}</span></div>`;
   for(const u of PERM){const l=pv(S,u.id),mx=l>=u.max,c=u.cost(l);
     h+=`<div role="button" class="tl ${mx?'max':S.core>=c?'ok':''}" data-p="${u.id}"><span class="k dg">${ICON[u.id]}</span><span class="top"><span class="nm dg">${u.nm}</span><span class="cs">${mx?'極':c+'核'}</span></span><span class="lv">Lv${l}　${u.ef(l)}</span><span class="ds">${u.d}</span></div>`;}
+  {const ks=Object.keys(S.buf||{});h+=`<div class="tl wide" style="cursor:default"><span><span class="nm dg">宝物（宝箱から・転生しても消えない）</span><br><span class="lv">${ks.length?ks.map(k=>bufTxt(k,S.buf[k])).join('　'):'まだない。掘っていると宝箱が出る'}</span></span></div>`;}
   $('permView').innerHTML=h;
 }
 $('permView').addEventListener('click',e=>{audio();
@@ -1220,6 +1222,7 @@ load();lastStage=S.stage;ended=S.done;updPile();for(const c of O)placeChunk(c,tr
 if(!seen)$('welcome').classList.add('on');
 $('load').remove();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 window.__saisho={comboHit,spawnChest,openChest,pillar,geodeBurst,get chestOn(){return chestOn;},get camZ(){return camZ;},get faceZ(){return faceZ;},gotItem,rollItem,tryDrop,thunder,rift,doRebirth,goBase,leaveBase,arriveBase,get mode(){return mode;},blastImpact,get B(){return blastObj;},get S(){return S;},tapAt,stageUp,O,blastAt,doInput,set yaw(v){yaw=v;},set pitch(v){pitch=v;}};
 requestAnimationFrame(frame);
 }
