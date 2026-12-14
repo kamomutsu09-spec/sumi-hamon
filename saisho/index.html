@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 .pop{position:absolute;font-size:24px;color:#fff;white-space:nowrap;text-shadow:0 3px 0 #000,0 0 10px var(--lava);transform:translate(-50%,-50%);transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .7s}
 #banner{position:fixed;left:0;right:0;text-align:center;pointer-events:none;opacity:0}
 #banner b{display:block;font-size:64px;line-height:1;color:#fff;text-shadow:0 5px 0 #000,0 0 30px var(--lava)}
-#banner span{display:inline-block;margin-top:8px;font-size:13px;letter-spacing:.2em;background:var(--lava);color:#000;padding:3px 10px;font-weight:700}
+#banner span{display:inline-block;max-width:92vw;margin-top:8px;font-size:13px;letter-spacing:.08em;background:var(--lava);color:#000;padding:3px 10px;font-weight:700}
 #cg{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:170px;pointer-events:none;display:none;background:#0009;border-radius:4px;padding:6px 8px}
 #cg .r{display:flex;align-items:center;gap:6px;font-size:11px;color:#e6d8c8;white-space:nowrap}#cg .r+.r{margin-top:4px}#cg .r span{width:5.5em}
 #cg .b{flex:1;height:8px;background:#ffffff1a;overflow:hidden;border-radius:2px}#cg .b i{display:block;height:100%;background:#b98a5a;transform-origin:left;transform:scaleX(0)}#cg .b i.t{background:#e8d8b0}
@@ -44,6 +44,24 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
 #sp .dg{font-size:15px;color:var(--lava)}#spBar{flex:1;height:9px;background:#0009;border:1px solid #ffffff22;transform:skewX(-20deg);overflow:hidden}
 #spBar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a1f,#ffd23f);transform-origin:left;transform:scaleX(0)}
 #sp.full #spBar i{animation:spf .5s infinite alternate}#sp.full #spL{color:#ffd23f}@keyframes spf{to{filter:brightness(1.8)}}
+#combo{position:fixed;left:14px;top:36%;text-align:left;pointer-events:none;color:#fff;text-shadow:0 3px 0 #000,0 0 12px var(--lava);opacity:0;transition:opacity .3s}
+#combo b{display:block;font-size:34px;line-height:1}#combo span{font-size:12px;letter-spacing:.1em}
+#cbBar{width:90px;height:6px;background:#0008;margin:4px auto 0 0;overflow:hidden}#cbBar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a1f,#ffd23f);transform-origin:left;transform:scaleX(0)}
+#combo.fv b{color:#ffe04a;text-shadow:0 3px 0 #000,0 0 18px #ff4a00}#combo.fv #cbBar i{background:linear-gradient(90deg,#ff2a6a,#ffe04a,#5affc8)}
+#fever{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,#ff6a0055 80%,#ff2a00aa 100%);z-index:3}
+#fever.on{animation:fvp .35s infinite alternate}@keyframes fvp{from{opacity:.55}to{opacity:1}}
+#fvT{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:54px;color:#ffe04a;text-shadow:0 5px 0 #000,0 0 26px #ff3a00;pointer-events:none;opacity:0;z-index:6}
+#rainbow{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:9;background:linear-gradient(120deg,#ff5ad0,#ffc040,#7dff6a,#5ab4ff,#c07aff,#ff5ad0);background-size:300% 300%;mix-blend-mode:screen}
+#rainbow.on{animation:rbw 1.6s ease-out forwards}@keyframes rbw{0%{opacity:.9;background-position:0 50%}100%{opacity:0;background-position:100% 50%}}
+#jack{position:fixed;left:0;right:0;top:40%;text-align:center;font-size:48px;pointer-events:none;opacity:0;z-index:10;text-shadow:0 5px 0 #000,0 0 30px #fff}
+#gacha{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;z-index:20}
+#gacha.on{display:flex}
+#gCard{width:min(84vw,330px);background:#1a1410;border:3px solid #c8a060;padding:18px 14px;text-align:center;color:#f0e4d0;box-shadow:0 6px 0 #000}
+#gCard h3{margin:0 0 10px;font-size:22px;color:#ffd890}
+#gReel{height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #ffffff22;background:#000;margin-bottom:10px}
+#gRar{font-size:13px;font-weight:700;letter-spacing:.15em}#gName{font-size:26px;font-weight:700;white-space:nowrap}
+#gSum{font-size:12px;color:#cdbca4;min-height:3em;line-height:1.5}
+#chest-hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);background:#ffd23f;color:#000;font-weight:700;padding:6px 12px;font-size:14px;white-space:nowrap;pointer-events:none;display:none;z-index:5;box-shadow:0 3px 0 #000;animation:spf .5s infinite alternate}
 #guide{position:fixed;left:50%;transform:translateX(-50%);background:var(--bone);color:#000;padding:6px 12px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;display:none;z-index:5;box-shadow:0 3px 0 #000}
 </style>
 </head>
@@ -57,6 +75,10 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
  <div id="pips"></div>
 </div>
 <div id="chain" class="dg"></div>
+<div id="fever"></div><div id="fvT" class="dg">フィーバー！</div><div id="rainbow"></div><div id="jack" class="dg"></div>
+<div id="combo"><b class="dg" id="cbN"></b><span id="cbL">連</span><div id="cbBar"><i id="cbI"></i></div></div>
+<div id="chest-hint">宝箱だ！ タップで開ける</div>
+<div id="gacha"><div id="gCard"><h3 class="dg">宝箱</h3><div id="gReel"><div id="gRar"></div><div id="gName" class="dg"></div></div><div id="gSum"></div><button class="btn" id="gOk" style="visibility:hidden">受け取る</button></div></div>
 <div id="banner"><b id="bnB" class="dg"></b><span id="bnS"></span></div>
 <div id="guide"></div>
 <div id="cg"><div class="r" id="cgBR"><span>リュック</span><div class="b"><i id="cgBag"></i></div></div><div class="r"><span id="cgLT">トロッコ</span><div class="b"><i id="cgLoad"></i></div></div><div class="r" id="cgTR"><span>出発まで</span><div class="b"><i id="cgTime" class="t"></i></div></div><div id="cgHint" style="display:none;margin-top:4px;font-size:11px;color:var(--pink);font-weight:700">拠点に戻って降ろそう</div></div>
@@ -186,6 +208,9 @@ html,body{margin:0;height:100%;background:var(--rock);color:var(--bone);overflow
   <li><b>強化</b>：拠点のツリーで。色で枝が分かれている（橙＝投擲・水色＝掘進・緑＝回収・桃＝技）。光っているのが今買える強化。</li>
   <li><b>投げ物</b>：命中するとたまに（だいたい20回に1回）投げ物が出る。深い層ほど強い種類。レア度が高いほど能力が多く、数値はランダム。拠点の「投げ物」で装備・♥（お気に入り）・★（転生で持ち越し）・捨てる。</li>
   <li><b>技</b>：ツリーの桃色の枝で解放。発破（命中でゲージが溜まると次の命中が大爆発・焦げ跡が残る）、雷（跡に吸い寄せられて×3）、亀裂（長い連鎖で跡と跡をつなぐ）、落盤（発破のあと追撃）。右下の「技 ON/OFF」で止められる。</li>
+  <li><b>コンボ・フィーバー</b>：命中を続けると「連」が伸びる（2.5秒以上あくと途切れる）。30連ごとにフィーバー：数秒間、どの岩も一発で割れて砕ける数が3倍。</li>
+  <li><b>晶洞</b>：たまに紫に光る岩がある。硬いけど、割ると中から結晶があふれて岩がどっさり入る。</li>
+  <li><b>宝箱</b>：命中45回ごとに足元に宝箱が出る。開けると能力アップのガチャ（威力・岩の価値・脚力・投げ物運・技ゲージ・フィーバー時間）。転生するまで重ねがけで効く。</li>
   <li><b>景</b>：深く掘ると景（地層）が変わり、岩が硬くなる。硬い岩は何回か当てると割れる（強い投げ物ほど少ない回数）。拠点にいる間は景は進まない。</li>
   <li><b>自動</b>：波動・雪崩・拍動・雷・超新星は岩が貯まるだけ。雪崩は集めた岩が多いほど速く増える。</li>
   <li><b>転生</b>：「マントル」まで掘ると、拠点の「転生」でやり直して<b>核</b>をもらえる。核の強化は消えない。宇宙の果てに届くには転生が必要。</li>
@@ -242,10 +267,20 @@ function rollItem(S,rnd){
   return {id:Math.floor(rnd()*1e9),nm:b[0],sh:b[1],st,rar,pow:Math.round(Math.pow(2.2,st)*(0.8+0.4*rnd())*100)/100,aff,keep:false};}
 function itemMul(it){if(!it)return 1;const a=it.aff||{};return it.pow*(1+(a.pow||0)/100)*(1+0.5*(a.multi||0))*(1+0.15*(a.pierce||0))*(1+(a.blast||0)/100)*(1+0.2*(a.bounce||0))*(1+0.2*(a.hard||0))*(1+(a.area||0)/200);}
 function equipped(S){return S.inv&&S.eq>=0?S.inv[S.eq]||null:null;}
-function dropChance(S){return 0.05;}// 自分の投げが正面の岩に当たるごとに5%（だいたい20回に1回）
+function dropChance(S){return 0.05*(1+((S.buf||{}).drop||0)/100);}// 自分の投げが正面の岩に当たるごとに5%（だいたい20回に1回）
 function addItem(S,it){S.inv=S.inv||[];if(S.inv.length<INV_MAX){S.inv.push(it);if(S.eq<0||S.eq===undefined)S.eq=S.inv.length-1;return 'add';}
   let wi=-1,wm=Infinity;S.inv.forEach((x,i)=>{if(i===S.eq||x.keep||x.fav)return;const m=itemMul(x);if(m<wm){wm=m;wi=i;}});
   if(wi>=0&&itemMul(it)>wm){S.inv[wi]=it;return 'swap';}return 'full';}
+// ---- ドパ要素 ----
+const FEVER_MUL=3,FEVER_NEED=30,FEVER_T=6,COMBO_GAP=2.5,BOX_EVERY=45,GEO_P=0.025,GEO_BONUS=25;
+// 宝箱ガチャ：今回の転生のあいだだけ効くステータス上昇（重ねがけOK）
+const BUFS={pow:{nm:'威力',v:[5,10,20,40,100],u:'%'},val:{nm:'岩の価値',v:[5,10,20,40,100],u:'%'},walk:{nm:'脚力',v:[4,8,15,25,50],u:'%'},
+ drop:{nm:'投げ物運',v:[5,10,20,40,80],u:'%'},gauge:{nm:'技ゲージ',v:[0.2,0.4,0.8,1.5,3],u:''},fever:{nm:'フィーバー時間',v:[5,10,20,40,80],u:'%'}};
+const BUF_W=[55,28,12,4,1];
+function rollBuf(rnd){let w=rnd()*100,r=0;for(;r<4;r++){if(w<BUF_W[r])break;w-=BUF_W[r];}const ks=Object.keys(BUFS);const k=ks[(rnd()*ks.length)|0];return {k,r,v:BUFS[k].v[r]};}
+function addBuf(S,b){S.buf=S.buf||{};S.buf[b.k]=Math.round(((S.buf[b.k]||0)+b.v)*10)/10;}
+function bufTxt(k,v){const B=BUFS[k];return B.nm+' +'+v+B.u;}
+function feverLen(S){return FEVER_T*(1+((S.buf||{}).fever||0)/100);}
 const HARD=1.5;// 景が1つ深くなるごとに岩が1.5倍硬い（砕ける数が÷1.5）
 const GOAL=1e68,ET=1.4,EA=1.4,EV=1.3,AR=0.001,SM=3;
 const STAGES=[
@@ -318,8 +353,8 @@ function params(S){
   const chainLen=k>=1?cap:Math.min(cap,Math.max(1,Math.ceil(Math.log(0.05)/Math.log(k))));
   const G=Math.pow(1+Math.log10(Math.max(1,S.C)),0.4*lv(S,'grav'));
   const mul=G*Math.pow(SM/HARD,S.stage)*Math.pow(2,pv(S,'pow'));
-  const it=equipped(S),ia=it?it.aff:{};const tap=Math.pow(ET,lv(S,'tap'))*M*mul*itemMul(it);const tech=Math.pow(1.6,pv(S,'tech'));
-  return {aval:avalR(lv(S,'aval'))*(1+0.3*pv(S,'snow')),tap,auto:autoBase(lv(S,'auto'))*mul,val:Math.pow(EV,lv(S,'val'))*Math.pow(2,pv(S,'shv'))*Math.pow(1.3,lv(S,'cart'))*(1+(ia.haul||0)/100),gaugePlus:ia.gauge||0,
+  const it=equipped(S),ia=it?it.aff:{};const bf=S.buf||{};const tap=Math.pow(ET,lv(S,'tap'))*M*mul*itemMul(it)*(1+(bf.pow||0)/100)*(S.fever>0?FEVER_MUL:1);const tech=Math.pow(1.6,pv(S,'tech'));
+  return {aval:avalR(lv(S,'aval'))*(1+0.3*pv(S,'snow')),tap,auto:autoBase(lv(S,'auto'))*mul,val:Math.pow(EV,lv(S,'val'))*Math.pow(2,pv(S,'shv'))*Math.pow(1.3,lv(S,'cart'))*(1+(ia.haul||0)/100)*(1+(bf.val||0)/100),gaugePlus:(ia.gauge||0)+(bf.gauge||0),
     chainLen,beat:0.5*lv(S,'beat'),nova:lv(S,'nova')?12-1.5*lv(S,'nova'):Infinity,novaMul:20*lv(S,'nova'),mul,
     spNeed:lv(S,'meteor')?spNeed(lv(S,'meteor'),pv(S,'gauge')):Infinity, meteor:tap*meteorMul(lv(S,'meteor'))*tech,
     thunder:lv(S,'thunder')?thunderInt(lv(S,'thunder')):Infinity, thunderPow:tap*8*(1+0.5*lv(S,'thunder'))*tech,
@@ -354,7 +389,7 @@ function coreGain(S){if(S.C<RB_MIN)return 0;return Math.floor(Math.pow(Math.log1
 function rebirth(S){
   const g=coreGain(S);if(g<=0)return 0;
   S.core+=g;S.rb++;S.C=0;S.sh=0;S.pend=0;S.bag=0;S.tr=[];S.tot=0;
-  {const eqIt=equipped(S);const keepN=pv(S,'vault');const kept=(S.inv||[]).filter(x=>x.keep).slice(0,keepN);S.inv=kept;S.eq=eqIt?kept.indexOf(eqIt):-1;if(S.eq<0&&kept.length)S.eq=0;}S.stage=0;S.sp=0;S.novaT=0;S.beatT=0;S.t=0;S.lv={};
+  {const eqIt=equipped(S);const keepN=pv(S,'vault');const kept=(S.inv||[]).filter(x=>x.keep).slice(0,keepN);S.inv=kept;S.eq=eqIt?kept.indexOf(eqIt):-1;if(S.eq<0&&kept.length)S.eq=0;}S.stage=0;S.sp=0;S.novaT=0;S.beatT=0;S.t=0;S.lv={};S.buf={};S.boxN=0;S.fever=0;
   const h=pv(S,'head');if(h){S.lv.tap=3*h;S.lv.auto=3*h;S.lv.meteor=1;}
   return g;
 }
@@ -457,9 +492,10 @@ function placeChunk(c,init){
   }
   c.rx=Math.random()*6;c.ry=Math.random()*6;c.rz=Math.random()*6;c.col=pick(ROCKC[st]);c.ccol=pick(CRYC[st]);
   c.alive=true;c.dead=0;c.grow=init?1:0;c.crack=0;c.wob=0;c.wp=Math.random()*6;c.hp=c.mhp=rockHP();
+  c.geo=c.kind==='f'&&!init&&Math.random()<GEO_P;if(c.geo){c.col='#e9a8ff';c.ccol='#ffffff';c.hp=c.mhp=Math.max(3,c.mhp*3);}
 }
 function rockHP(){return SPACE(Math.min(S.stage,8))?1:1+Math.floor(Math.min(S.stage,3)*0.7+Math.random()*Math.min(S.stage,3)*0.6);}
-function dmgOf(){const it=equipped(S);return 1+(it?Math.floor(Math.log(it.pow)/Math.log(2.2)+0.01)+(it.aff.hard||0):0);}
+function dmgOf(){if(S.fever>0)return 99;const it=equipped(S);return 1+(it?Math.floor(Math.log(it.pow)/Math.log(2.2)+0.01)+(it.aff.hard||0):0);}
 function damage(c,d,power,ip){if(!c.alive)return;c.hp-=d;if(c.hp>0){c.wob=Math.max(c.wob,0.45);cpos(c,cp);for(let k=0;k<2;k++)spawnShard(cp.x,cp.y,cp.z,(Math.random()-0.5)*4,3+Math.random()*3,(Math.random()-0.5)*4+2,Math.max(0.08,c.s*0.15),c.col);return;}shatter(c,power,ip);}
 for(let i=0;i<N;i++){const c={i,kind:i<RINGS*PER?'w':'f',cry:-1};O.push(c);}
 {let k=0;for(const c of O)if(k<NC&&Math.random()<0.52)c.cry=k++;}
@@ -615,6 +651,7 @@ function shatter(c,power,ip){
     if(!ip){dx=-dx;dy=-dy;dz=-dz;}const l=Math.hypot(dx,dy,dz)||1;const sp=(3+Math.random()*6)*power;
     spawnShard(cp.x,cp.y,cp.z,dx/l*sp+(camera.position.x-cp.x)*0.3,dy/l*sp+3,dz/l*sp+(camera.position.z-cp.z)*0.35,sc*(0.5+Math.random()*0.8),c.cry>=0&&Math.random()<0.6?c.ccol:(Math.random()<0.12?'#ffffff':c.col));}
   c.dead=c.kind==='f'?0.04+Math.random()*0.08:0.2+Math.random()*0.3;c.here=true;
+  if(c.geo){c.geo=false;geodeBurst(cp.clone());}
 }
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),hitP=new THREE.Vector3();
 let pendingHit=null;const echoes=[];let chainHide=0;
@@ -637,11 +674,11 @@ function hitAt(h,cx,cy){
   if(a.pierce&&h.d){for(let q=1;q<=a.pierce*2;q++){for(const c of nearest(tv.copy(h.p).addScaledVector(h.d,q*1.2),2,1.4,false,true))if(!hit.includes(c))hit.push(c);}}
   if(a.blast){for(const c of nearest(h.p,6,2.6,false,true))if(!hit.includes(c))hit.push(c);}
   if(a.bounce){for(let b=0;b<a.bounce;b++)setTimeout(()=>bounceShot(h.p),120+b*130);}
-  tryDrop(h.p);seenUp._hit=1;
+  const dr=tryDrop(h.p);seenUp._hit=1;comboHit();boxHit();
   if(P.spNeed<Infinity)S.sp=Math.min(P.spNeed,S.sp+1+P.gaugePlus);// 技ゲージは命中したときだけ溜まる
 
   for(const c of hit)c.crack=1;
-  pendingHit={p:h.p,n:h.n,hit,n,P,sx:cx,sy:cy,wl};hitstop=0.07;
+  pendingHit={p:h.p,n:h.n,hit,n,P,sx:cx,sy:cy,wl};hitstop=dr>=4?0.4:dr>=3?0.18:0.07;
   kick.addScaledVector(h.d||lookDir,0.18);kick.y-=0.08;if(kick.length()>0.6)kick.setLength(0.6);
   push+=0.3+0.12*Math.log10(n+1);thump(wl>=3);vib(wl>=3?26:16);if(guide===0)guide=1;
 }
@@ -649,10 +686,10 @@ function hitAt(h,cx,cy){
 const loots=[];
 function bounceShot(p0){const c=pick(nearest(p0,6,4.5,false,true));if(!c)return;const tgt=cpos(c,new THREE.Vector3());const m=getProj(projKey());m.position.copy(p0);
   projs.push({m,w:projKey(),from:p0.clone(),tgt,t:0,dur:0.14,arc:0.5,main:false,h:{p:tgt,ok:true},spin:new THREE.Vector3(9,7,5)});}
-function tryDrop(p){if(Math.random()>=dropChance(S))return;const it=rollItem(S,Math.random);
+function tryDrop(p){if(Math.random()>=dropChance(S))return -1;const it=rollItem(S,Math.random);pillar(p,it.rar);
   const g=new THREE.Group();const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:new THREE.Color(RAR[it.rar].col),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.scale.set(1.6,1.6,1);g.add(m);
   const core=new THREE.Mesh(new THREE.OctahedronGeometry(0.22,0),new THREE.MeshBasicMaterial({color:RAR[it.rar].col}));g.add(core);g.position.copy(p);scene.add(g);
-  loots.push({g,it,from:p.clone(),t:0,dur:0.9});}
+  loots.push({g,it,from:p.clone(),t:0,dur:it.rar>=3?1.4:0.9});return it.rar;}
 function updLoots(rdt){for(let k=loots.length-1;k>=0;k--){const L=loots[k];L.t+=rdt;const u=Math.min(1,L.t/L.dur);
   const to=tv.copy(camera.position).addScaledVector(lookDir,1.2);to.y-=0.5;L.g.position.copy(L.from).lerp(to,u*u);L.g.position.y+=Math.sin(Math.PI*u)*1.5;L.g.rotation.y+=rdt*8;
   if(u>=1){scene.remove(L.g);loots.splice(k,1);gotItem(L.it);}}}
@@ -752,10 +789,10 @@ function pop(x,y,t){if(!opt.nums)return;const p=document.createElement('div');p.
   void p.offsetWidth;p.style.transform='translate(-50%,-220%)';p.style.opacity=0;setTimeout(()=>p.remove(),750);}
 
 // ---- 入力（タップ・スワイプで見回す・ピンチ） ----
-function walkSpeed(){return 1.3*Math.pow(1.25,lv(S,'walk'));}
+function walkSpeed(){return 1.3*Math.pow(1.25,lv(S,'walk'))*(1+((S.buf||{}).walk||0)/100);}
 let objT=0,stepAcc=0,lastLook=-99,snapF=false,yaw=0,pitch=0,yawV=0,pitchV=0,zoomMul=1,push=0,warpOff=0;
 let ptr=null;const pts=new Map();let pinch=null;
-function doInput(x,y){if(mode!=='dig'||blastObj||(pendingHit&&pendingHit.meteor)||projs.some(p=>p.charge))return;const need=params(S).spNeed;if(S.sp>=need&&opt.tech)blastAt(x,y);else tapAt(x,y);}
+function doInput(x,y){if(mode==='dig'&&chestTap(x,y))return;if(mode!=='dig'||blastObj||(pendingHit&&pendingHit.meteor)||projs.some(p=>p.charge))return;const need=params(S).spNeed;if(S.sp>=need&&opt.tech)blastAt(x,y);else tapAt(x,y);}
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomMul=Math.max(0.55,Math.min(1.5,zoomMul*Math.exp(e.deltaY*0.0012)));},{passive:false});
 cv.addEventListener('pointerdown',e=>{audio();if(mode!=='dig')return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size>=2){if(ptr){clearTimeout(ptr.timer);ptr=null;}const [a,b]=[...pts.values()];pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:zoomMul};return;}
@@ -834,6 +871,73 @@ function rainDrop(r){
 }
 
 // ---- 景の切り替え ----
+// ================= ドパ要素 =================
+// 光の柱（投げ物ドロップ）
+const pillarGeo=new THREE.CylinderGeometry(0.4,0.55,16,14,1,true);pillarGeo.translate(0,8,0);
+function pillar(p,r){const col=RAR[r].col;const g=new THREE.Group();const m=new THREE.Mesh(pillarGeo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  g.add(m);g.position.set(p.x,sp0()?p.y-4:FLOORY,p.z);const w=0.5+r*0.35;g.scale.set(w,1,w);scene.add(g);fx.push({m:g,life:0,max:1.4+r*0.4,kind:'pillar'});
+  shock(p,1.5+r*0.8,new THREE.Color(col).getHex(),0.5);
+  if(r>=3){flash(r>=4?0.5:0.3);}
+  if(r>=4){const rb=$('rainbow');rb.classList.remove('on');void rb.offsetWidth;rb.classList.add('on');jack('神話級！','#ff5ad0');vib([30,30,30,30,120]);
+    if(opt.sound&&AC){for(let i=0;i<8;i++)setTimeout(()=>ping(2+i*2,1),i*70);}}
+  else if(r>=3)jack('レジェンド！','#ffc040');}
+function sp0(){return SPACE(Math.min(S.stage,8));}
+function jack(t,col){const j=$('jack');j.textContent=t;j.style.color=col;j.style.transition='none';j.style.opacity=1;j.style.transform='scale(1.8)';void j.offsetWidth;j.style.transition='opacity .6s 1s, transform .3s cubic-bezier(.2,1.6,.4,1)';j.style.opacity=0;j.style.transform='scale(1)';}
+function sweep(){if(!opt.sound||!AC)return;const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(900,t+0.7);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.08,t+0.3);g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+1);}
+// 晶洞
+function geodeBurst(p){const P=params(S);const n=addRock(S,P.tap*GEO_BONUS,P);
+  const cc=CRYC[Math.min(S.stage,8)];for(let k=0;k<(LITE?10:28);k++)spawnShard(p.x,p.y,p.z,(Math.random()-0.5)*10,5+Math.random()*9,(Math.random()-0.3)*10,0.18+Math.random()*0.25,Math.random()<0.3?'#ffffff':pick(cc));
+  shock(p,3.2,0xd080ff,0.6);shock(p,1.6,0xffffff,0.3);flash(0.3);crack(1.2);thump(true);vib([20,30,40]);
+  if(opt.sound&&AC){for(let i=0;i<5;i++)setTimeout(()=>ping(6+i*3,0.9),i*60);}
+  const [x,y]=toScreen(p);const el=document.createElement('div');el.className='pop dg';el.style.fontSize='30px';el.style.color='#f0c0ff';el.textContent='晶洞！ +'+fmt(n*P.val);el.style.left=x+'px';el.style.top=y+'px';$('pops').appendChild(el);void el.offsetWidth;el.style.transform='translate(-50%,-260%) scale(1.2)';el.style.opacity=0;setTimeout(()=>el.remove(),800);
+  seenUp._geo=1;}
+const geoGlow=[];for(let i=0;i<6;i++){const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xd070ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));g.visible=false;g.scale.set(3,3,1);scene.add(g);geoGlow.push(g);}
+// コンボ・フィーバー
+let combo=0,comboT=0;
+function comboHit(){combo++;comboT=0;
+  if(combo%FEVER_NEED===0){const was=S.fever>0;S.fever=(S.fever>0?S.fever:0)+feverLen(S);if(!was){const f=$('fvT');f.style.transition='none';f.style.opacity=1;f.style.transform='scale(2)';void f.offsetWidth;f.style.transition='opacity .5s 1s, transform .3s cubic-bezier(.2,1.6,.4,1)';f.style.opacity=0;f.style.transform='scale(1)';
+    flash(0.5);boom();sweep();vib([30,30,60]);fovBoost=Math.max(fovBoost,20);}else jack('延長！','#ffe04a');seenUp._fever=1;}
+  const cb=$('cbN');cb.textContent=combo;cb.style.transition='none';cb.style.transform='scale(1.35)';void cb.offsetWidth;cb.style.transition='transform .15s';cb.style.transform='scale(1)';
+  if(combo>=5&&combo%10===0&&opt.sound&&AC)ping(Math.min(20,combo/10),0.5);}
+// 宝箱
+const chest=new THREE.Group();{const wood=new THREE.MeshStandardMaterial({color:0x8a4a20,roughness:0.6,flatShading:true}),gold=new THREE.MeshStandardMaterial({color:0xffc84a,emissive:0x7a4a00,metalness:0.7,roughness:0.3,flatShading:true});
+  const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.7,0.8),wood);b.position.y=0.35;chest.add(b);const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,1.2,10,1,false,0,Math.PI),wood);lid.rotation.z=Math.PI/2;lid.rotation.y=Math.PI/2;lid.rotation.x=0;lid.position.y=0.7;lid.rotation.set(0,0,Math.PI/2);chest.add(lid);
+  for(const x of [-0.45,0.45]){const s=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.12,0.84),gold);s.position.set(x,0.55,0);chest.add(s);}const lk=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.26,0.1),gold);lk.position.set(0,0.62,0.42);chest.add(lk);
+  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd040,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.set(4,4,1);gl.position.y=0.6;chest.add(gl);chest.userData.gl=gl;}
+chest.scale.setScalar(0.75);chest.visible=false;scene.add(chest);let chestOn=false,chestDrop=0;
+function boxHit(){S.boxN=(S.boxN||0)+1;if(S.boxN>=BOX_EVERY&&!chestOn){S.boxN=0;spawnChest();}}
+function spawnChest(){chestOn=true;chest.visible=true;chestDrop=1;chest.position.set(1.5,sp0()?-1.5:FLOORY+6,camZ-8);chest.rotation.y=-0.5;if(opt.sound&&AC){for(let i=0;i<3;i++)setTimeout(()=>ping(10+i*4,0.8),i*80);}seenUp._chest=1;}
+const chestRay=new THREE.Raycaster();
+function chestTap(x,y){if(!chestOn||chestDrop>0)return false;ndc.set(x/W*2-1,-(y/H)*2+1);chestRay.setFromCamera(ndc,camera);
+  const hit=chestRay.intersectObject(chest,true).length>0;if(!hit){const [sx,sy]=toScreen(tv.copy(chest.position).setY(chest.position.y+0.5));if(Math.hypot(sx-x,sy-y)>60)return false;}
+  openChest();return true;}
+function openChest(){chestOn=false;chest.visible=false;const p=chest.position.clone();p.y+=0.6;
+  for(let k=0;k<(LITE?8:22);k++)spawnShard(p.x,p.y,p.z,(Math.random()-0.5)*7,5+Math.random()*7,(Math.random()-0.5)*7,0.14,Math.random()<0.5?'#ffd040':'#ffffff');shock(p,2.4,0xffd040,0.5);crack(0.8);
+  const b=rollBuf(Math.random);addBuf(S,b);save();
+  const g=$('gacha'),nm=$('gName'),rr=$('gRar'),ok=$('gOk');g.classList.add('on');ok.style.visibility='hidden';$('gSum').textContent='';const ks=Object.keys(BUFS);let i=0;
+  const spin=setInterval(()=>{const k=ks[i++%ks.length],r=(Math.random()*3)|0;nm.textContent=bufTxt(k,BUFS[k].v[r]);nm.style.color='#888';rr.textContent='';if(opt.sound&&AC&&i%2)ping(4+i%6,0.3);},70);
+  setTimeout(()=>{clearInterval(spin);const col=RAR[b.r].col;nm.textContent=bufTxt(b.k,b.v);nm.style.color=col;rr.textContent='【'+RAR[b.r].nm+'】';rr.style.color=col;
+    nm.style.transition='none';nm.style.transform='scale(1.6)';void nm.offsetWidth;nm.style.transition='transform .3s cubic-bezier(.2,1.6,.4,1)';nm.style.transform='scale(1)';
+    $('gCard').style.borderColor=col;if(opt.sound&&AC){for(let j=0;j<=b.r+1;j++)setTimeout(()=>ping(6+j*3,1),j*80);}vib(15+b.r*20);
+    if(b.r>=3){flash(0.4);jack(b.r>=4?'神話級！':'レジェンド！',col);}if(b.r>=4){const rb=$('rainbow');rb.classList.remove('on');void rb.offsetWidth;rb.classList.add('on');}
+    $('gSum').innerHTML='いまの合計（転生まで）<br>'+Object.keys(S.buf).map(k=>bufTxt(k,S.buf[k])).join('　');ok.style.visibility='visible';},1100+b.r*250);}
+$('gOk').onclick=()=>{$('gacha').classList.remove('on');$('gCard').style.borderColor='';};
+function updDopa(rdt){
+  const dig=mode==='dig';
+  if(dig){comboT+=rdt;if(comboT>COMBO_GAP&&combo>0){combo=0;}if(S.fever>0)S.fever=Math.max(0,S.fever-rdt);}
+  const fv=S.fever>0;const cb=$('combo');cb.style.opacity=dig&&(combo>=3||fv)?1:0;cb.classList.toggle('fv',fv);
+  $('cbL').textContent=fv?'連　フィーバー '+S.fever.toFixed(1)+'秒':'連';
+  $('cbI').style.transform='scaleX('+(fv?S.fever/feverLen(S):(combo%FEVER_NEED)/FEVER_NEED)+')';
+  $('fever').classList.toggle('on',fv&&dig);$('fever').style.display=fv&&dig?'':'none';
+  // 晶洞の光
+  let gi=0;for(const c of O){if(gi>=geoGlow.length)break;if(c.geo&&c.alive&&c.grow>0.5){const g=geoGlow[gi++];cpos(c,g.position);g.position.z+=c.s*0.6;g.visible=true;const s=c.s*2.6*(1+0.15*Math.sin(performance.now()/150));g.scale.set(s,s,1);}}for(;gi<geoGlow.length;gi++)geoGlow[gi].visible=false;
+  // 宝箱
+  if(chestOn){if(chestDrop>0){const ty=sp0()?-1.5:FLOORY;chest.position.y=Math.max(ty,chest.position.y-rdt*14);if(chest.position.y<=ty){chestDrop=0;thump(false);shake=Math.max(shake,0.3);for(let k=0;k<6;k++)spawnShard(chest.position.x,ty+0.2,chest.position.z,(Math.random()-0.5)*4,2+Math.random()*3,(Math.random()-0.5)*4,0.12,'#a08060');}}
+    if(chest.position.z>camZ-3)chest.position.z=camZ-3;chest.rotation.y=-0.5+Math.sin(performance.now()/300)*0.08;chest.userData.gl.material.opacity=0.6+0.4*Math.sin(performance.now()/180);
+    chest.visible=mode!=='base';}
+  $('chest-hint').style.display=chestOn&&chestDrop<=0&&dig?'block':'none';
+}
 let lastStage=0;
 function applyStage(relayout){
   const st=Math.min(S.stage,8),sp=SPACE(st);
@@ -846,8 +950,9 @@ function stageUp(){
   const st=STAGES[S.stage];const thru=S.stage===4;
   $('bnB').textContent=thru?'突き抜けた！':st.nm;$('bnS').textContent='第'+kn(S.stage+1)+'景　'+st.nm+'　'+st.sub+(thru?'':'　岩が硬くなった');
   const b=$('banner');b.style.transition='none';b.style.opacity=1;b.style.transform='scale(1.4)';void b.offsetWidth;b.style.transition='opacity .8s 1.6s, transform .35s';b.style.opacity=0;b.style.transform='scale(1)';
-  for(const c of O)if(c.alive&&Math.random()<0.5)shatter(c,1.3,null);
-  applyStage(thru||S.stage===0);flash(thru?1:0.7);shake=thru?1.4:0.8;boom();vib(40);
+  {let b=LITE?40:140;for(const c of O)if(c.alive&&(c.kind==='f'||Math.random()<0.5)&&b-->0)shatter(c,2.2,null);}
+  for(let k=0;k<4;k++)shock(tv.set(0,0,faceZ+1),4+k*4,k%2?0xffffff:0xffc060,0.7+k*0.25);
+  applyStage(thru||S.stage===0);flash(1);shake=thru?1.6:1.1;fovBoost=45;slowT=0.9;kick.z-=0.5;boom();sweep();vib([40,40,90]);
   if(mode==="base")renderTree();
 }
 
@@ -920,7 +1025,7 @@ $('invView').addEventListener('click',e=>{if(e.target.id==='bulkDel'){audio();if
   save();renderInv();});
 function updBaseHud(){{let g='';if(!seenUp._buy)g='岩を降ろした！ 光っている強化を2回タップで強化しよう';else if((S.inv||[]).length&&!seenUp._equip)g='「投げ物」タブで、拾った投げ物を装備しよう';$('bGuide').style.display=g?'block':'none';$('bGuide').textContent=g;}document.querySelector('#bTabs .tb[data-t=inv]').classList.toggle('dot',!seenUp._inv&&(S.inv||[]).length>0);const tr=(S.tr||[]).length;$('bUnit').textContent=btab==='p'?'核':(tr?'運搬中'+tr+'台　':'')+'回収した岩';$('bRock').textContent=fmt(btab==='p'?S.core:S.sh);
   document.querySelector('#bTabs .tb[data-t=p]').classList.toggle('dot',!seenUp._rb&&coreGain(S)>0);}
-function goBase(){if(mode!=='dig')return;audio();mode='out';modeT=0;saveZ=camZ;$('baseB').style.display='none';$('sp').style.display='none';$('guide').style.display='none';
+function goBase(){if(mode!=='dig')return;audio();combo=0;mode='out';modeT=0;saveZ=camZ;$('baseB').style.display='none';$('sp').style.display='none';$('guide').style.display='none';
   if(opt.sound&&AC){const t=AC.currentTime;noise(t,0.9,'bandpass',600,0.3);}}
 function refreshBase(){renderTree();updBaseHud();if(btab==='inv'){S.newIt=0;renderInv();}if(btab==='p')renderPerm();}
 function arriveBase(){seenUp._base=1;if((S.rec||0)>0){S.sh+=S.rec;S.rec=0;}if(lv(S,'cart')&&(S.bag||0)>0){S.sh+=S.bag;S.bag=0;setTimeout(()=>{for(let i=0;i<3;i++)setTimeout(dumpPile,i*150);},300);}
@@ -990,7 +1095,7 @@ function frame(){
   while(rains.length&&rains[0].at<=now&&hitstop<=0)rainDrop(rains.shift());
   if(dt>0&&P.thunder<Infinity&&opt.tech){thT+=dt;if(thT>=P.thunder){thT=0;thunder();}}
   for(let k=fx.length-1;k>=0;k--){const e=fx[k];e.life+=rdt;const u=e.life/e.max;if(u>=1){scene.remove(e.m);e.m.children[0].material.dispose();fx.splice(k,1);continue;}
-    e.m.children[0].material.opacity=e.kind==='bolt'?1-u:(u<0.3?1:(1-u)/0.7);}
+    e.m.children[0].material.opacity=e.kind==='bolt'?1-u:(u<0.3?1:(1-u)/0.7);if(e.kind==='pillar'){const w=1+u*0.6;e.m.scale.set(w,0.3+Math.min(1,u*5)*0.7,w);}}
   // 掘り進む：毎秒砕ける数が多いほど速い＋叩いたぶん前へ
   const autoRate=P.auto+P.aval*(S.tot||0);
   const base=0;
@@ -1072,6 +1177,7 @@ function frame(){
   stars.position.copy(camera.position);
   renderer.render(scene,camera);
   if(flashA>0){flashEl.style.opacity=flashA;flashA=Math.max(0,flashA-(rdt||0.016)*1.6);}else flashEl.style.opacity=0;
+  updDopa(rdt);
   // 景
   if(S.stage>lastStage){lastStage=S.stage;stageUp();}
   if(S.done&&!ended){ended=true;flash(1);boom();setTimeout(()=>{$('endT').textContent='かかった時間 '+Math.floor(S.tt/60)+'分'+Math.floor(S.tt%60)+'秒（転生'+S.rb+'回）';$('ending').classList.add('on');},1400);save();}
@@ -1114,7 +1220,7 @@ load();lastStage=S.stage;ended=S.done;updPile();for(const c of O)placeChunk(c,tr
 if(!seen)$('welcome').classList.add('on');
 $('load').remove();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
-window.__saisho={rayHit,get camZ(){return camZ;},get faceZ(){return faceZ;},gotItem,rollItem,tryDrop,thunder,rift,doRebirth,goBase,leaveBase,arriveBase,get mode(){return mode;},blastImpact,get B(){return blastObj;},get S(){return S;},tapAt,stageUp,O,blastAt,doInput,set yaw(v){yaw=v;},set pitch(v){pitch=v;}};
+window.__saisho={comboHit,spawnChest,openChest,pillar,geodeBurst,get chestOn(){return chestOn;},get camZ(){return camZ;},get faceZ(){return faceZ;},gotItem,rollItem,tryDrop,thunder,rift,doRebirth,goBase,leaveBase,arriveBase,get mode(){return mode;},blastImpact,get B(){return blastObj;},get S(){return S;},tapAt,stageUp,O,blastAt,doInput,set yaw(v){yaw=v;},set pitch(v){pitch=v;}};
 requestAnimationFrame(frame);
 }
 </script>
